@@ -1,0 +1,199 @@
+*** Begin Patch
+*** Update File: app.js
+@@
+-  function handlePermissionsChange() {
+-    evaluatePermissions({ touched: true });
+-  }
+-
+-  function evaluatePermissions({ touched = false } = {}) {
+-    updateChoiceSelection(permissionsChoices, permissionsRadios);
+-    const selected = permissionsRadios.find((radio) => radio.checked);
+-    const result = selected
+-      ? { valid: true, message: '' }
+-      : { valid: false, message: 'Select who can approve permission changes.' };
+-    permissionsMessage.textContent = touched && !result.valid ? result.message : '';
+-    permissionsNextButton.disabled = !result.valid;
+-    wizardState.form.permissions.scope = selected ? selected.value : '';
+-    updateStepStatusFromValidation('permissions', result, touched);
+-    persistState();
+-    return result;
+-  }
+-
+-  function handleDistributionChange() {
+-    evaluateDistribution({ touched: true });
+-  }
+-
+-  function evaluateDistribution({ touched = false } = {}) {
+-    updateChoiceSelection(distributionChoices, distributionRadios);
+-    const selected = distributionRadios.find((radio) => radio.checked);
+-    const result = selected
+-      ? { valid: true, message: '' }
+-      : { valid: false, message: 'Select a distribution model.' };
+-    distributionMessage.textContent = touched && !result.valid ? result.message : '';
+-    distributionNextButton.disabled = !result.valid;
+-    wizardState.form.distribution.type = selected ? selected.value : '';
+-    updateStepStatusFromValidation('distribution', result, touched);
+-    persistState();
+-    return result;
+-  }
+-
+-  function handleAdvancedChange() {
+-    evaluateAdvanced({ touched: true });
+-  }
+-
+-  function evaluateAdvanced({ touched = false } = {}) {
+-    const confirmed = Boolean(advancedCheckbox && advancedCheckbox.checked);
+-    if (advancedCheckboxContainer) {
+-      advancedCheckboxContainer.classList.toggle('wizard-checkbox--checked', confirmed);
+-    }
+-    const result = confirmed
+-      ? { valid: true, message: '' }
+-      : { valid: false, message: 'Confirm the advanced configuration before continuing.' };
+-    advancedMessage.textContent = touched && !result.valid ? result.message : '';
+-    advancedNextButton.disabled = !result.valid;
+-    wizardState.form.advanced.confirmed = confirmed;
+-    updateStepStatusFromValidation('advanced', result, touched);
+-    persistState();
+-    return result;
+-  }
++  function evaluatePermissions({ touched = false } = {}) {
++    if (!permissionsUI || typeof permissionsUI.getValues !== 'function') {
++      return { valid: true, message: '' };
++    }
++
++    const values = permissionsUI.getValues();
++    const keepsHistory = normalizeKeepsHistory(values.keepsHistory);
++    const decimals = Number.parseInt(values.decimals, 10);
++
++    let message = '';
++    let valid = true;
++
++    if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) {
++      message = 'Decimals must be between 0 and 18.';
++      valid = false;
++    }
++
++    const normalizedBase = valid ? normalizeTokenAmount(values.baseSupply) : null;
++    if (valid && normalizedBase === null) {
++      message = 'Enter a numeric base supply.';
++      valid = false;
++    }
++
++    let normalizedMax = null;
++    if (valid && values.useMaxSupply) {
++      normalizedMax = normalizeTokenAmount(values.maxSupply);
++      if (normalizedMax === null) {
++        message = 'Enter a numeric max supply or disable the limit.';
++        valid = false;
++      }
++    }
++
++    if (valid && normalizedMax !== null && normalizedBase !== null) {
++      try {
++        if (BigInt(normalizedMax) < BigInt(normalizedBase)) {
++          message = 'Max supply must be greater than or equal to base supply.';
++          valid = false;
++        }
++      } catch (error) {
++        message = 'Unable to compare supply values.';
++        valid = false;
++      }
++    }
++
++    const result = valid ? { valid: true, message: '' } : { valid: false, message };
++
++    permissionsMessage.textContent = touched && !result.valid ? result.message : '';
++    permissionsNextButton.disabled = !result.valid;
++
++    wizardState.form.permissions = {
++      decimals: Number.isInteger(decimals) ? decimals : wizardState.form.permissions.decimals,
++      baseSupply: values.baseSupply,
++      useMaxSupply: Boolean(values.useMaxSupply),
++      maxSupply: values.useMaxSupply ? values.maxSupply : '',
++      keepsHistory,
++      startAsPaused: Boolean(values.startAsPaused),
++      allowTransferToFrozenBalance: Boolean(values.allowTransferToFrozenBalance)
++    };
++
++    updateStepStatusFromValidation('permissions', result, touched);
++    persistState();
++
++    if (result.valid) {
++      scheduleServerValidation('permissions', () => buildPermissionsValidationPayload());
++    } else {
++      cancelPendingValidation('permissions');
++    }
++
++    return result;
++  }
++
++  function evaluateDistribution({ touched = false } = {}) {
++    if (!distributionUI || typeof distributionUI.getValues !== 'function') {
++      return { valid: true, message: '' };
++    }
++
++    const values = cloneDistributionValues(distributionUI.getValues());
++    const validation = validateDistributionValues(values);
++
++    distributionMessage.textContent = touched && !validation.valid ? validation.message : '';
++    distributionNextButton.disabled = !validation.valid;
++
++    wizardState.form.distribution = values;
++
++    updateStepStatusFromValidation('distribution', validation, touched);
++    persistState();
++
++    if (validation.valid) {
++      scheduleServerValidation('distribution', () => buildDistributionValidationPayload());
++    } else {
++      cancelPendingValidation('distribution');
++    }
++
++    return validation;
++  }
++
++  function evaluateAdvanced({ touched = false } = {}) {
++    if (!advancedUI || typeof advancedUI.getValues !== 'function') {
++      return { valid: true, message: '' };
++    }
++
++    const values = advancedUI.getValues();
++    const changeControl = normalizeChangeControl(values.changeControl);
++    const tradeMode = typeof values.tradeMode === 'string' ? values.tradeMode : 'permissionless';
++    const allowedTradeModes = ['permissionless', 'approvalRequired', 'closed'];
++
++    wizardState.form.advanced = {
++      tradeMode,
++      changeControl
++    };
++
++    let message = '';
++    let valid = allowedTradeModes.includes(tradeMode);
++
++    if (!valid) {
++      message = 'Select a trade mode.';
++    }
++
++    const configuration = valid ? buildAdvancedConfiguration() : null;
++    if (valid && !configuration) {
++      valid = false;
++      message = 'Complete the earlier steps before final validation.';
++    }
++
++    const result = valid ? { valid: true, message: '' } : { valid: false, message };
++
++    advancedMessage.textContent = touched && !result.valid ? result.message : '';
++    advancedNextButton.disabled = !result.valid;
++
++    updateStepStatusFromValidation('advanced', result, touched);
++    persistState();
++
++    if (result.valid) {
++      scheduleServerValidation('advanced', () => ({ configuration }));
++    } else {
++      cancelPendingValidation('advanced');
++    }
++
++    return result;
++  }
+*** End Patch

@@ -1,0 +1,483 @@
+diff --git a/index.html b/index.html
+--- a/index.html
++++ b/index.html
+@@ -13,43 +13,49 @@
+-      <div class="brand" aria-label="Dash Token Wizard">
+-        <img class="brand__logo" src="https://media.dash.org/wp-content/uploads/dash-d-rounded-square-1000.png" alt="Dash logo" aria-hidden="true" width="48" height="48">
+-        <span class="brand__title">Dash Token Wizard</span>
+-      </div>
+-      <nav class="wizard-path-nav" aria-label="Wizard progress (textual)">
+-        <ol class="wizard-path" role="list">
+-          <li class="wizard-path__item" data-step="naming" aria-current="step">
+-            <span class="wizard-path__label">Naming</span>
+-            <span class="wizard-path__pill" id="status-naming" aria-live="polite"></span>
+-          </li>
+-          <li class="wizard-path__item" data-step="permissions">
+-            <span class="wizard-path__label">Permissions</span>
+-            <span class="wizard-path__pill" id="status-permissions" aria-live="polite"></span>
+-          </li>
+-          <li class="wizard-path__item" data-step="distribution">
+-            <span class="wizard-path__label">Distribution</span>
+-            <span class="wizard-path__pill" id="status-distribution" aria-live="polite"></span>
+-          </li>
+-          <li class="wizard-path__item" data-step="advanced">
+-            <span class="wizard-path__label">Advanced</span>
+-            <span class="wizard-path__pill" id="status-advanced" aria-live="polite"></span>
+-          </li>
+-          <li class="wizard-path__item" data-step="registration">
+-            <span class="wizard-path__label">Registration</span>
+-            <span class="wizard-path__pill" id="status-registration" aria-live="polite"></span>
+-          </li>
+-        </ol>
+-      </nav>
+-      <div class="theme-toggle" role="radiogroup" aria-labelledby="theme-toggle-label">
+-        <span id="theme-toggle-label" class="theme-toggle__label">Appearance</span>
+-        <div class="theme-toggle__options">
+-          <label class="theme-toggle__option">
+-            <input type="radio" name="ui-theme" value="auto" aria-label="Use system appearance" checked>
+-            <span>Auto</span>
+-          </label>
+-          <label class="theme-toggle__option">
+-            <input type="radio" name="ui-theme" value="light" aria-label="Use light theme">
+-            <span>Light</span>
+-          </label>
+-          <label class="theme-toggle__option">
+-            <input type="radio" name="ui-theme" value="dark" aria-label="Use dark theme">
+-            <span>Dark</span>
+-          </label>
++      <div class="header-left">
++        <div class="brand" aria-label="Dash Token Wizard">
++          <img class="brand__logo" src="https://media.dash.org/wp-content/uploads/dash-d-rounded-square-1000.png" alt="Dash logo" aria-hidden="true" width="48" height="48">
++          <span class="brand__title">Dash Token Wizard</span>
++        </div>
++      </div>
++      <div class="header-center">
++        <nav class="wizard-path-nav" aria-label="Wizard progress (textual)">
++          <ol class="wizard-path" role="list">
++            <li class="wizard-path__item" data-step="naming" aria-current="step">
++              <span class="wizard-path__label wizard-step">Naming</span>
++              <span class="wizard-path__pill pill" id="status-naming" aria-live="polite"></span>
++            </li>
++            <li class="wizard-path__item" data-step="permissions">
++              <span class="wizard-path__label wizard-step">Permissions</span>
++              <span class="wizard-path__pill pill" id="status-permissions" aria-live="polite"></span>
++            </li>
++            <li class="wizard-path__item" data-step="distribution">
++              <span class="wizard-path__label wizard-step">Distribution</span>
++              <span class="wizard-path__pill pill" id="status-distribution" aria-live="polite"></span>
++            </li>
++            <li class="wizard-path__item" data-step="advanced">
++              <span class="wizard-path__label wizard-step">Advanced</span>
++              <span class="wizard-path__pill pill" id="status-advanced" aria-live="polite"></span>
++            </li>
++            <li class="wizard-path__item" data-step="registration">
++              <span class="wizard-path__label wizard-step">Registration</span>
++              <span class="wizard-path__pill pill" id="status-registration" aria-live="polite"></span>
++            </li>
++          </ol>
++        </nav>
++      </div>
++      <div class="header-right">
++        <div class="theme-toggle" role="radiogroup" aria-labelledby="theme-toggle-label">
++          <span id="theme-toggle-label" class="theme-toggle__label">Appearance</span>
++          <div class="theme-toggle__options">
++            <label class="theme-toggle__option">
++              <input type="radio" name="ui-theme" value="auto" aria-label="Use system appearance" checked>
++              <span>Auto</span>
++            </label>
++            <label class="theme-toggle__option">
++              <input type="radio" name="ui-theme" value="light" aria-label="Use light theme">
++              <span>Light</span>
++            </label>
++            <label class="theme-toggle__option">
++              <input type="radio" name="ui-theme" value="dark" aria-label="Use dark theme">
++              <span>Dark</span>
++            </label>
++          </div>
+@@ -61,0 +68,3 @@
++    <div class="wizard-title">
++      <h1 class="wizard-screen__title" id="step-title" tabindex="-1"></h1>
++    </div>
+@@ -65 +74 @@
+-          <h1 class="wizard-screen__title" tabindex="-1">What is the name of the token you would like to create?</h1>
++          <div class="wizard-screen__header" data-step-title-host="naming"></div>
+@@ -81 +90 @@
+-          <h1 class="wizard-screen__title" tabindex="-1">Who can manage token permissions?</h1>
++          <div class="wizard-screen__header" data-step-title-host="permissions"></div>
+@@ -112 +121 @@
+-          <h1 class="wizard-screen__title" tabindex="-1">How will tokens be distributed?</h1>
++          <div class="wizard-screen__header" data-step-title-host="distribution"></div>
+@@ -143 +152 @@
+-          <h1 class="wizard-screen__title" tabindex="-1">Confirm advanced settings</h1>
++          <div class="wizard-screen__header" data-step-title-host="advanced"></div>
+@@ -163 +172 @@
+-          <h1 class="wizard-screen__title" tabindex="-1">How would you like to register your token?</h1>
++          <div class="wizard-screen__header" data-step-title-host="registration"></div>
+diff --git a/styles.css b/styles.css
+--- a/styles.css
++++ b/styles.css
+@@ -11,0 +12,3 @@
++  --color-pill-border: hsla(223, 30%, 62%, 0.6);
++  --color-pill-border-valid: hsla(210, 94%, 52%, 0.6);
++  --color-pill-border-invalid: hsla(223, 30%, 62%, 0.6);
+@@ -64,0 +68,3 @@
++  --color-pill-border: hsla(225, 35%, 45%, 0.8);
++  --color-pill-border-valid: hsla(210, 94%, 68%, 0.6);
++  --color-pill-border-invalid: hsla(225, 35%, 45%, 0.8);
+@@ -85,12 +90,0 @@
+-html[data-theme='dark'] .wizard-path__pill {
+-  box-shadow: inset 0 0 0 1px hsla(225, 25%, 68%, 0.4);
+-}
+-
+-html[data-theme='dark'] .wizard-path__pill--valid {
+-  box-shadow: inset 0 0 0 1px hsla(132, 55%, 72%, 0.5);
+-}
+-
+-html[data-theme='dark'] .wizard-path__pill--invalid {
+-  box-shadow: inset 0 0 0 1px hsla(31, 95%, 74%, 0.55);
+-}
+-
+@@ -112,0 +107,3 @@
++    --color-pill-border: hsla(225, 35%, 45%, 0.8);
++    --color-pill-border-valid: hsla(210, 94%, 68%, 0.6);
++    --color-pill-border-invalid: hsla(225, 35%, 45%, 0.8);
+@@ -133,11 +129,0 @@
+-  html[data-theme='auto'] .wizard-path__pill {
+-    box-shadow: inset 0 0 0 1px hsla(225, 25%, 68%, 0.4);
+-  }
+-
+-  html[data-theme='auto'] .wizard-path__pill--valid {
+-    box-shadow: inset 0 0 0 1px hsla(132, 55%, 72%, 0.5);
+-  }
+-
+-  html[data-theme='auto'] .wizard-path__pill--invalid {
+-    box-shadow: inset 0 0 0 1px hsla(31, 95%, 74%, 0.55);
+-  }
+@@ -207 +192,0 @@
+-  border-bottom: 1px solid var(--color-border);
+@@ -220 +205 @@
+-  flex-wrap: wrap;
++  flex-wrap: nowrap;
+@@ -223,3 +208,3 @@
+-  padding: var(--space-md) var(--space-xl);
+-  padding-left: calc(var(--space-xl) + env(safe-area-inset-left, 0px));
+-  padding-right: calc(var(--space-xl) + env(safe-area-inset-right, 0px));
++  padding: var(--space-md) 0;
++  padding-left: calc(env(safe-area-inset-left, 0px));
++  padding-right: calc(env(safe-area-inset-right, 0px));
+@@ -228,0 +214,27 @@
++.header-left,
++.header-center,
++.header-right {
++  display: flex;
++  align-items: center;
++}
++
++
++.header-left {
++  flex: 0 0 auto;
++  justify-content: flex-start;
++  padding-left: calc(env(safe-area-inset-left, 0px));
++}
++
++.header-center {
++  flex: 1 1 auto;
++  min-width: 0;
++  justify-content: center;
++  padding: 0 var(--space-md);
++}
++
++.header-right {
++  flex: 0 0 auto;
++  justify-content: flex-end;
++  padding-right: calc(env(safe-area-inset-right, 0px));
++}
++
+@@ -233 +245 @@
+-  margin-left: auto;
++  margin-left: 0;
+@@ -291,0 +304,23 @@
++  .wizard-header__inner {
++    flex-wrap: wrap;
++    gap: var(--space-sm);
++    padding: var(--space-md);
++  }
++
++  .header-left,
++  .header-center,
++  .header-right {
++    width: 100%;
++    justify-content: center;
++    padding-left: 0;
++    padding-right: 0;
++  }
++
++  .header-left {
++    justify-content: flex-start;
++  }
++
++  .header-right {
++    justify-content: flex-end;
++  }
++
+@@ -295 +330 @@
+-    justify-content: flex-start;
++    justify-content: flex-end;
+@@ -300 +335 @@
+-    justify-content: flex-start;
++    justify-content: flex-end;
+@@ -325,2 +360,3 @@
+-  display: flex;
+-  justify-content: flex-start;
++  min-width: 0;
++  display: flex;
++  justify-content: center;
+@@ -332 +368 @@
+-  justify-content: flex-start;
++  justify-content: center;
+@@ -345,2 +380,0 @@
+-  --progress-tint-active: var(--color-primary);
+-  --progress-tint-dim: hsla(228, 30%, 45%, 0.72);
+@@ -352 +385,0 @@
+-  color: var(--progress-tint-dim);
+@@ -359,7 +392 @@
+-.wizard-path__item:not(:first-child)::before {
+-  content: '·';
+-  margin: 0 var(--space-2xs);
+-  color: var(--color-muted);
+-}
+-
+-.wizard-path__label {
++.wizard-step {
+@@ -367,0 +395,13 @@
++  color: var(--color-text);
++  transition: color var(--transition-duration) var(--transition-easing),
++    opacity var(--transition-duration) var(--transition-easing);
++}
++
++.wizard-path__item.is-future .wizard-step {
++  opacity: 0.6;
++}
++
++.wizard-path__item.is-active .wizard-step,
++.wizard-path__item[aria-current="step"] .wizard-step,
++.wizard-path__item.is-complete .wizard-step {
++  opacity: 1;
+@@ -371 +411,6 @@
+-  display: none;
++  min-width: 48px;
++  min-height: 24px;
++}
++
++.pill {
++  display: inline-flex;
+@@ -374,3 +419 @@
+-  min-width: 44px;
+-  height: 22px;
+-  padding: 0 var(--space-xs);
++  padding: 0 var(--space-sm);
+@@ -383 +426 @@
+-  box-shadow: inset 0 0 0 1px hsla(225, 30%, 40%, 0.35);
++  border: 1px solid var(--color-pill-border);
+@@ -385,56 +428,22 @@
+-}
+-
+-.wizard-path__pill--visible {
+-  display: inline-flex;
+-}
+-
+-.wizard-path__pill--valid {
+-  background: var(--tint-5-wash);
+-  box-shadow: inset 0 0 0 1px hsla(132, 55%, 30%, 0.4);
+-}
+-
+-.wizard-path__pill--invalid {
+-  background: var(--tint-4-wash);
+-  box-shadow: inset 0 0 0 1px hsla(31, 95%, 32%, 0.45);
+-}
+-
+-.wizard-path__item.is-active .wizard-path__label,
+-.wizard-path__item[aria-current="step"] .wizard-path__label {
+-  color: var(--progress-tint-active);
+-}
+-
+-.wizard-path__item.is-complete .wizard-path__label {
+-  color: var(--progress-tint-active);
+-}
+-
+-.wizard-path__item.is-future .wizard-path__label {
+-  opacity: 0.65;
+-}
+-
+-.wizard-path__item[data-step="naming"] {
+-  --progress-tint-active: var(--tint-1);
+-  --progress-tint-dim: var(--tint-1-dim);
+-}
+-
+-.wizard-path__item[data-step="permissions"] {
+-  --progress-tint-active: var(--tint-2);
+-  --progress-tint-dim: var(--tint-2-dim);
+-}
+-
+-.wizard-path__item[data-step="distribution"] {
+-  --progress-tint-active: var(--tint-3);
+-  --progress-tint-dim: var(--tint-3-dim);
+-}
+-
+-.wizard-path__item[data-step="advanced"] {
+-  --progress-tint-active: var(--tint-4);
+-  --progress-tint-dim: var(--tint-4-dim);
+-}
+-
+-.wizard-path__item[data-step="registration"] {
+-  --progress-tint-active: var(--tint-5);
+-  --progress-tint-dim: var(--tint-5-dim);
+-}
+-
+-
+-@media (prefers-color-scheme: dark) {    opacity: 0.4;
++  transition: border-color var(--transition-duration) var(--transition-easing);
++}
++
++.pill.valid {
++  border-color: var(--color-pill-border-valid);
++}
++
++.pill.invalid {
++  border-color: var(--color-pill-border-invalid);
++}
++
++.wizard-screen__header {
++  display: block;
++}
++
++.wizard-screen__header:empty {
++  display: none;
++}
++
++@media (prefers-color-scheme: dark) {
++  .wizard-path__item.is-future .wizard-step {
++    opacity: 0.4;
+@@ -478,0 +488,7 @@
++}
++
++.wizard-title {
++  width: 100%;
++  max-width: 960px;
++  margin: 0 auto;
++  text-align: center;
+@@ -525 +541,2 @@
+-  margin: 0 0 var(--space-md);
++  margin: 0;
++  text-align: center;
+@@ -968,2 +984,0 @@
+-    flex-direction: column;
+-    align-items: flex-start;
+diff --git a/app.js b/app.js
+--- a/app.js
++++ b/app.js
+@@ -16,0 +17,7 @@
++  const STEP_TITLES = {
++    naming: 'What is the name of the token you would like to create?',
++    permissions: 'Who can manage token permissions?',
++    distribution: 'How should new tokens be distributed?',
++    advanced: 'Advanced settings',
++    registration: 'How would you like to register your token?'
++  };
+@@ -57 +64 @@
+-      accumulator[id] = { id, validity: 'unknown', touched: false };
++      accumulator[id] = { id, validity: 'invalid', touched: false };
+@@ -138,0 +146,9 @@
++  const stepTitleElement = document.getElementById('step-title');
++  const stepTitleHosts = STEP_SEQUENCE.reduce((accumulator, stepId) => {
++    const host = document.querySelector(`[data-step-title-host="${stepId}"]`);
++    if (host) {
++      accumulator[stepId] = host;
++    }
++    return accumulator;
++  }, {});
++
+@@ -362,0 +379 @@
++    updateStepTitle(currentScreenId);
+@@ -785,5 +802,3 @@
+-          if (!suppressFocus) {
+-            const targetHeading = definition.element.querySelector('h1');
+-            if (targetHeading) {
+-              requestAnimationFrame(() => targetHeading.focus({ preventScroll: false }));
+-            }
++          updateStepTitle(definition.id);
++          if (!suppressFocus && stepTitleElement) {
++            requestAnimationFrame(() => stepTitleElement.focus({ preventScroll: false }));
+@@ -872,0 +888,14 @@
++  function updateStepTitle(stepId) {
++    if (!stepTitleElement) {
++      return;
++    }
++    const host = stepTitleHosts[stepId];
++    if (host && stepTitleElement.parentElement !== host) {
++      host.prepend(stepTitleElement);
++    }
++    const titleText = STEP_TITLES[stepId] || STEP_LABELS[stepId] || '';
++    if (stepTitleElement.textContent !== titleText) {
++      stepTitleElement.textContent = titleText;
++    }
++  }
++
+@@ -879 +908 @@
+-    return step ? step.validity : 'unknown';
++    return step && step.validity === 'valid' ? 'valid' : 'invalid';
+@@ -931,6 +960,2 @@
+-    let text = '';
+-    if (status === 'valid') {
+-      text = 'Valid';
+-    } else if (status === 'invalid') {
+-      text = 'Invalid';
+-    }
++    const isValid = status === 'valid';
++    const text = isValid ? 'Valid' : 'Invalid';
+@@ -940,14 +965,6 @@
+-    element.dataset.status = status;
+-    element.classList.remove('wizard-path__pill--valid', 'wizard-path__pill--invalid', 'wizard-path__pill--visible');
+-    if (status === 'valid') {
+-      element.classList.add('wizard-path__pill--valid', 'wizard-path__pill--visible');
+-      element.setAttribute('aria-label', `${STEP_LABELS[stepId] || stepId} step status: Valid`);
+-      element.setAttribute('aria-hidden', 'false');
+-    } else if (status === 'invalid') {
+-      element.classList.add('wizard-path__pill--invalid', 'wizard-path__pill--visible');
+-      element.setAttribute('aria-label', `${STEP_LABELS[stepId] || stepId} step status: Invalid`);
+-      element.setAttribute('aria-hidden', 'false');
+-    } else {
+-      element.removeAttribute('aria-label');
+-      element.setAttribute('aria-hidden', 'true');
+-    }
++    element.classList.add('pill');
++    element.dataset.status = isValid ? 'valid' : 'invalid';
++    element.classList.remove('valid', 'invalid');
++    element.classList.add(isValid ? 'valid' : 'invalid');
++    element.setAttribute('aria-label', `${STEP_LABELS[stepId] || stepId} step status: ${text}`);
++    element.setAttribute('aria-hidden', 'false');
+@@ -959,8 +976 @@
+-    let nextValidity = step ? step.validity : 'unknown';
+-    if (validation.valid) {
+-      nextValidity = 'valid';
+-    } else if (nextTouched) {
+-      nextValidity = 'invalid';
+-    } else {
+-      nextValidity = 'unknown';
+-    }
++    const nextValidity = validation.valid ? 'valid' : 'invalid';
+@@ -1033,2 +1043,4 @@
+-            if (persisted.validity === 'valid' || persisted.validity === 'invalid' || persisted.validity === 'unknown') {
+-              stepState.validity = persisted.validity;
++            if (persisted.validity === 'valid') {
++              stepState.validity = 'valid';
++            } else if (persisted.validity === 'invalid' || persisted.validity === 'unknown') {
++              stepState.validity = 'invalid';
+@@ -1039,2 +1051,5 @@
+-          } else if (legacyStatus === 'valid' || legacyStatus === 'invalid') {
+-            stepState.validity = legacyStatus;
++          } else if (legacyStatus === 'valid') {
++            stepState.validity = 'valid';
++            stepState.touched = true;
++          } else if (legacyStatus === 'invalid') {
++            stepState.validity = 'invalid';

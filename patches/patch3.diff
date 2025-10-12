@@ -1,0 +1,16 @@
+*** Begin Patch
+*** Update File: app.js
+@@
+-  tokenNameInput.addEventListener('input', handleNamingInput);
+-  tokenNameInput.addEventListener('blur', () => evaluateNaming({ touched: true }));
+-  permissionsRadios.forEach((radio) => radio.addEventListener('change', handlePermissionsChange));
+-  distributionRadios.forEach((radio) => radio.addEventListener('change', handleDistributionChange));
+-  if (advancedCheckbox) {
+-    advancedCheckbox.addEventListener('change', handleAdvancedChange);
+-  }
++  tokenNameInput.addEventListener('input', handleNamingInput);
++  tokenNameInput.addEventListener('blur', () => evaluateNaming({ touched: true }));
+   if (registrationOptions) {
+     registrationOptions.addEventListener('change', handleRegistrationSelection);
+   }
+*** End Patch

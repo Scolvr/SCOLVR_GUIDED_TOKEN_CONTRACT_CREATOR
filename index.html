@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Dash Token Wizard</title>
+  <link rel="preload" href="styles.css" as="style">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="wizard-header">
+    <div class="wizard-header__inner header-flex">
+      <div class="header-left">
+        <div class="brand" aria-label="Dash Token Wizard">
+          <img class="brand__logo" src="https://media.dash.org/wp-content/uploads/dash-d-rounded-square-1000.png" alt="Dash logo" aria-hidden="true" width="48" height="48">
+          <span class="brand__title">Dash Token Wizard</span>
+        </div>
+      </div>
+      <nav class="wizard-path-nav header-center" aria-label="Wizard progress (textual)">
+        <ol class="wizard-path" role="list">
+          <li class="wizard-path__item" data-step="naming" aria-current="step">
+            <span class="wizard-path__label wizard-step">Naming</span>
+            <span class="wizard-path__pill pill" id="status-naming" aria-live="polite"></span>
+          </li>
+          <li class="wizard-path__item" data-step="permissions">
+            <span class="wizard-path__label wizard-step">Permissions</span>
+            <span class="wizard-path__pill pill" id="status-permissions" aria-live="polite"></span>
+          </li>
+          <li class="wizard-path__item" data-step="distribution">
+            <span class="wizard-path__label wizard-step">Distribution</span>
+            <span class="wizard-path__pill pill" id="status-distribution" aria-live="polite"></span>
+          </li>
+          <li class="wizard-path__item" data-step="advanced">
+            <span class="wizard-path__label wizard-step">Advanced</span>
+            <span class="wizard-path__pill pill" id="status-advanced" aria-live="polite"></span>
+          </li>
+          <li class="wizard-path__item" data-step="registration">
+            <span class="wizard-path__label wizard-step">Registration</span>
+            <span class="wizard-path__pill pill" id="status-registration" aria-live="polite"></span>
+          </li>
+        </ol>
+      </nav>
+      <div class="header-right">
+        <div class="theme-toggle" role="radiogroup" aria-labelledby="theme-toggle-label">
+          <span id="theme-toggle-label" class="theme-toggle__label">Appearance</span>
+          <div class="theme-toggle__options">
+            <label class="theme-toggle__option">
+              <input type="radio" name="ui-theme" value="auto" aria-label="Use system appearance" checked>
+              <span>Auto</span>
+            </label>
+            <label class="theme-toggle__option">
+              <input type="radio" name="ui-theme" value="light" aria-label="Use light theme">
+              <span>Light</span>
+            </label>
+            <label class="theme-toggle__option">
+              <input type="radio" name="ui-theme" value="dark" aria-label="Use dark theme">
+              <span>Dark</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wizard-main wizard-container" id="wizard" data-active-step="naming">
+    <section class="wizard-screen wizard-screen--active" id="screen-naming" data-step="naming">
+      <div class="wizard-screen__inner">
+        <form class="wizard-form" id="naming-form" novalidate>
+          <h1 class="wizard-screen__title" id="title-naming" tabindex="-1">What is the name of the token you would like to create?</h1>
+          <div class="wizard-field">
+            <label class="wizard-field__label" for="token-name">Token name</label>
+            <input class="wizard-field__input" id="token-name" name="token-name" type="text" inputmode="text" autocomplete="off" placeholder="Token" required maxlength="64" aria-describedby="token-name-message">
+            <p class="wizard-field__message" id="token-name-message" role="status" aria-live="polite"></p>
+          </div>
+          <section class="localization-section" aria-labelledby="localization-heading">
+            <div class="localization-section__header">
+              <h2 class="localization-section__title" id="localization-heading">Localization</h2>
+            </div>
+            <p class="localization-section__lead" id="localization-guidance">Add at least one localization (English is recommended).</p>
+            <div class="localization-empty" id="localization-empty-state">
+              <button class="wizard-button wizard-button--secondary" type="button" id="localization-add" aria-expanded="false">Add localization</button>
+            </div>
+            <div class="localization-wrapper" id="localization-wrapper" hidden>
+              <div class="localization-section__list" id="localization-list"></div>
+              <p class="localization-section__message" id="localization-global-message" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+          <div class="wizard-actions wizard-actions--end wizard-actions--sticky">
+            <button class="wizard-button wizard-button--primary" id="naming-next" type="submit" disabled>Next</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="wizard-screen" id="screen-permissions" data-step="permissions" hidden>
+      <div class="wizard-screen__inner">
+        <form class="wizard-form" id="permissions-form" novalidate>
+          <h1 class="wizard-screen__title" id="title-permissions" tabindex="-1">Configure token supply &amp; permissions</h1>
+          <p class="wizard-screen__subtitle">Set decimals, base/max supply, history tracking, and pause settings.</p>
+          <fieldset class="wizard-fieldset" aria-describedby="permissions-message">
+            <legend class="wizard-field__label">Permission scope</legend>
+            <label class="wizard-choice">
+              <input class="wizard-choice__input" type="radio" name="permissions-scope" value="owner">
+              <span class="wizard-choice__content">
+                <span class="wizard-choice__title">Contract owner only</span>
+                <span class="wizard-choice__hint">Only the designated owner can update permissions.</span>
+              </span>
+            </label>
+            <label class="wizard-choice">
+              <input class="wizard-choice__input" type="radio" name="permissions-scope" value="committee">
+              <span class="wizard-choice__content">
+                <span class="wizard-choice__title">Committee approval</span>
+                <span class="wizard-choice__hint">Require a multisig or committee review before changes.</span>
+              </span>
+            </label>
+          </fieldset>
+          <p class="wizard-field__message" id="permissions-message" role="status" aria-live="polite"></p>
+          <div class="wizard-actions wizard-actions--between wizard-actions--sticky">
+            <button class="wizard-button wizard-button--secondary" type="button" data-step-back="permissions">Back</button>
+            <button class="wizard-button wizard-button--primary" id="permissions-next" type="submit" disabled>Next</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="wizard-screen" id="screen-distribution" data-step="distribution" hidden>
+      <div class="wizard-screen__inner">
+        <form class="wizard-form" id="distribution-form" novalidate>
+          <h1 class="wizard-screen__title" id="title-distribution" tabindex="-1">Configure emission cadence &amp; function</h1>
+          <p class="wizard-screen__subtitle">Choose block/time/epoch cadence and an emission function.</p>
+          <fieldset class="wizard-fieldset" aria-describedby="distribution-message">
+            <legend class="wizard-field__label">Distribution model</legend>
+            <label class="wizard-choice">
+              <input class="wizard-choice__input" type="radio" name="distribution-type" value="fixed">
+              <span class="wizard-choice__content">
+                <span class="wizard-choice__title">Block-based emission</span>
+                <span class="wizard-choice__hint">Emit a fixed amount every block interval.</span>
+              </span>
+            </label>
+            <label class="wizard-choice">
+              <input class="wizard-choice__input" type="radio" name="distribution-type" value="time">
+              <span class="wizard-choice__content">
+                <span class="wizard-choice__title">Time-based schedule</span>
+                <span class="wizard-choice__hint">Release rewards on a recurring time cadence.</span>
+              </span>
+            </label>
+          </fieldset>
+          <p class="wizard-field__message" id="distribution-message" role="status" aria-live="polite"></p>
+          <div class="wizard-actions wizard-actions--between wizard-actions--sticky">
+            <button class="wizard-button wizard-button--secondary" type="button" data-step-back="distribution">Back</button>
+            <button class="wizard-button wizard-button--primary" id="distribution-next" type="submit" disabled>Next</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="wizard-screen" id="screen-advanced" data-step="advanced" hidden>
+      <div class="wizard-screen__inner">
+        <form class="wizard-form" id="advanced-form" novalidate>
+          <h1 class="wizard-screen__title" id="title-advanced" tabindex="-1">Confirm advanced settings</h1>
+          <p class="wizard-screen__subtitle">Review riskier options before you continue.</p>
+          <div class="wizard-field wizard-field--checkbox">
+            <label class="wizard-checkbox" for="advanced-confirm">
+              <input class="wizard-checkbox__input" id="advanced-confirm" type="checkbox">
+              <span class="wizard-checkbox__label">I understand these advanced configuration choices.</span>
+            </label>
+          </div>
+          <p class="wizard-field__message" id="advanced-message" role="status" aria-live="polite"></p>
+          <div class="wizard-actions wizard-actions--between wizard-actions--sticky">
+            <button class="wizard-button wizard-button--secondary" type="button" data-step-back="advanced">Back</button>
+            <button class="wizard-button wizard-button--primary" id="advanced-next" type="submit" disabled>Next</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="wizard-screen" id="screen-registration" data-step="registration" hidden>
+      <div class="wizard-screen__inner">
+        <form class="wizard-form" id="registration-form" novalidate>
+          <h1 class="wizard-screen__title" id="title-registration" tabindex="-1">Complete the registration prerequisites</h1>
+          <div class="registration-methods" role="radiogroup" aria-labelledby="registration-methods-title">
+            <h2 class="registration-methods__title" id="registration-methods-title">Select a registration method</h2>
+            <div class="wizard-options registration-methods__options">
+              <label class="wizard-option" data-method="mobile">
+                <input class="wizard-option__input" type="radio" name="registration-method" value="mobile">
+                <span class="wizard-option__body">
+                  <span class="wizard-option__header">
+                    <span class="wizard-option__title">Mobile (QR Series)</span>
+                    <span class="wizard-option__check" aria-hidden="true"></span>
+                  </span>
+                  <span class="wizard-option__description">Generate QR codes that encode the registration payload.</span>
+                </span>
+              </label>
+              <label class="wizard-option" data-method="det">
+                <input class="wizard-option__input" type="radio" name="registration-method" value="det">
+                <span class="wizard-option__body">
+                  <span class="wizard-option__header">
+                    <span class="wizard-option__title">Dash Evo Tool (DET)</span>
+                    <span class="wizard-option__check" aria-hidden="true"></span>
+                  </span>
+                  <span class="wizard-option__description">Display the deterministic JSON payload for the Dash Evo Tool.</span>
+                </span>
+              </label>
+              <label class="wizard-option" data-method="self">
+                <input class="wizard-option__input" type="radio" name="registration-method" value="self">
+                <span class="wizard-option__body">
+                  <span class="wizard-option__header">
+                    <span class="wizard-option__title">Identity &amp; Private Key (not recommended)</span>
+                    <span class="wizard-option__check" aria-hidden="true"></span>
+                  </span>
+                  <span class="wizard-option__description">Import a wallet, register an identity, and continue with a private key.</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <section class="registration-panel" id="registration-panel-mobile" aria-labelledby="registration-mobile-title" hidden>
+            <h2 class="registration-panel__title" id="registration-mobile-title">Mobile (QR Series)</h2>
+            <p class="wizard-screen__help">Generate scannable QR codes that include the full registration payload.</p>
+            <div class="wizard-inline">
+              <button class="wizard-button wizard-button--secondary" type="button" id="qr-preview-button">Generate QR</button>
+            </div>
+            <div class="wizard-qr" id="qr-preview" hidden>
+              <div class="wizard-qr__header">
+                <h3 class="wizard-qr__title">QR preview</h3>
+              </div>
+              <div class="wizard-qr__content" id="qr-preview-content"></div>
+              <p class="wizard-qr__hint">Payload is chunked into multiple QR codes for demonstration.</p>
+            </div>
+          </section>
+
+          <section class="registration-panel" id="registration-panel-det" aria-labelledby="registration-det-title" hidden>
+            <h2 class="registration-panel__title" id="registration-det-title">Dash Evo Tool (DET)</h2>
+            <p class="wizard-screen__help">Preview the deterministic JSON to import into the Dash Evo Tool.</p>
+            <div class="wizard-inline">
+              <button class="wizard-button wizard-button--secondary" type="button" id="json-show-button">Show JSON</button>
+              <button class="wizard-button wizard-button--secondary" type="button" id="json-copy-button" disabled>Copy JSON</button>
+            </div>
+            <div class="wizard-json" id="json-preview" hidden>
+              <div class="wizard-json__header">
+                <h3 class="wizard-json__title">JSON preview</h3>
+              </div>
+              <pre class="wizard-json__code" id="json-preview-content"></pre>
+              <p class="wizard-json__hint">This JSON can be imported into the Dash Evo Tool (DET).</p>
+            </div>
+          </section>
+
+          <section class="registration-panel" id="registration-panel-self" aria-labelledby="registration-self-title" hidden>
+            <h2 class="registration-panel__title" id="registration-self-title">Identity &amp; Private Key (not recommended)</h2>
+            <p class="wizard-screen__help">Import a wallet to initialise the Dash JS client, then register an identity. <a class="wizard-link" href="https://docs.dash.org/projects/platform/en/stable/docs/tutorials/identities-and-names/register-an-identity.html#:~:text=Prerequisites" rel="noreferrer" target="_blank">Review the Dash Platform prerequisites</a>.</p>
+            <div class="wizard-field">
+              <label class="wizard-field__label" for="wallet-file">Wallet JSON file</label>
+              <input class="wizard-field__input" id="wallet-file" name="wallet-file" type="file" accept="application/json" aria-describedby="wallet-message wallet-balance-note">
+              <p class="wizard-field__hint">Upload JSON that contains a mnemonic or private key.</p>
+            </div>
+            <div class="wizard-field">
+              <label class="wizard-field__label" for="wallet-mnemonic">Wallet mnemonic</label>
+              <textarea class="wizard-field__input" id="wallet-mnemonic" name="wallet-mnemonic" rows="3" placeholder="abandon ability able about above ..." aria-describedby="wallet-message wallet-balance-note"></textarea>
+              <p class="wizard-field__hint">Enter 12–24 words separated by spaces. Typing a mnemonic clears any imported private key.</p>
+            </div>
+            <dl class="wallet-insights" aria-live="polite">
+              <div class="wallet-insights__item">
+                <dt class="wallet-insights__label">Receiving address</dt>
+                <dd class="wallet-insights__value" id="wallet-address">—</dd>
+              </div>
+              <div class="wallet-insights__item">
+                <dt class="wallet-insights__label">Balance</dt>
+                <dd class="wallet-insights__value" id="wallet-balance">—</dd>
+              </div>
+            </dl>
+            <p class="wizard-hint" id="wallet-balance-note" aria-live="polite">Import a wallet to preview balance and address.</p>
+            <p class="wizard-field__message" id="wallet-message" role="status" aria-live="polite"></p>
+            <p class="wizard-hint">Identities enable interactions on Dash Platform. <span id="identity-guidance" aria-live="polite">Import a funded wallet before registering an identity.</span> <a class="wizard-link" href="https://docs.dash.org/projects/platform/en/stable/docs/tutorials/identities-and-names/register-an-identity.html#:~:text=const%20createIdentity%20%3D%20async%20,return%20client.platform.identities.register%28%29%3B" rel="noreferrer" target="_blank">Read the identity docs</a>.</p>
+            <div class="wizard-inline">
+              <button class="wizard-button wizard-button--secondary" type="button" id="identity-register">Register Identity</button>
+            </div>
+            <div class="wizard-field">
+              <label class="wizard-field__label" for="identity-id">Identity ID</label>
+              <textarea class="wizard-field__input" id="identity-id" name="identity-id" rows="2" placeholder="Identity ID" readonly aria-describedby="identity-message identity-guidance"></textarea>
+              <p class="wizard-field__hint">The identifier returned by Dash Platform after registration.</p>
+            </div>
+            <p class="wizard-field__message" id="identity-message" role="status" aria-live="polite"></p>
+            <div class="registration-self-warning">
+              <label class="wizard-checkbox" for="self-warning-checkbox">
+                <input class="wizard-checkbox__input" id="self-warning-checkbox" type="checkbox" aria-describedby="self-warning-hint">
+                <span class="wizard-checkbox__label">I understand the risks.</span>
+              </label>
+              <p class="wizard-hint" id="self-warning-hint">Confirm the warning and proceed only after your identity is registered.</p>
+              <button class="wizard-button wizard-button--secondary" type="button" id="self-warning-proceed" disabled>Proceed</button>
+            </div>
+          </section>
+
+          <p class="wizard-field__message wizard-status-banner" id="registration-message" role="status" aria-live="polite"></p>
+          <div class="wizard-actions wizard-actions--between wizard-actions--sticky">
+            <button class="wizard-button wizard-button--secondary" type="button" data-step-back="registration">Back</button>
+            <button class="wizard-button wizard-button--primary js-create-token" id="create-new-token" type="button" disabled aria-label="Create new token">Create new token</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="sr-only" aria-live="polite" id="global-live-region"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/dash@5/dist/dash.min.js" defer></script>
+  <script>
+    (function () {
+      'use strict';
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((registrations) => {
+            registrations.forEach((registration) => registration.unregister());
+          })
+          .catch(() => {
+            // ignore cleanup errors
+          });
+      }
+      if (typeof window !== 'undefined' && 'caches' in window) {
+        caches
+          .keys()
+          .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+          .catch(() => {
+            // ignore cache cleanup errors
+          });
+      }
+    })();
+  </script>
+  <script src="app.js" defer></script>
+</body>
+</html>

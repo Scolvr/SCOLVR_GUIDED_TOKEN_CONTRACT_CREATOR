@@ -1,0 +1,912 @@
+diff --git a/index.html b/index.html
+--- a/index.html
++++ b/index.html
+@@ -10,59 +10,68 @@
+ <body>
+   <header class="wizard-header">
+     <div class="wizard-header__inner">
+-      <div class="brand" aria-label="Dash Token Wizard">
+-        <img class="brand__logo" src="https://media.dash.org/wp-content/uploads/dash-d-rounded-square-1000.png" alt="Dash logo" aria-hidden="true" width="48" height="48">
+-        <span class="brand__title">Dash Token Wizard</span>
+-      </div>
+-      <nav class="wizard-path-nav" aria-label="Wizard progress (textual)">
+-        <ol class="wizard-path" role="list">
+-          <li class="wizard-path__item" data-step="naming" aria-current="step">
+-            <span class="wizard-path__label">Naming</span>
+-            <span class="wizard-path__pill" id="status-naming" aria-live="polite"></span>
+-          </li>
+-          <li class="wizard-path__item" data-step="permissions">
+-            <span class="wizard-path__label">Permissions</span>
+-            <span class="wizard-path__pill" id="status-permissions" aria-live="polite"></span>
+-          </li>
+-          <li class="wizard-path__item" data-step="distribution">
+-            <span class="wizard-path__label">Distribution</span>
+-            <span class="wizard-path__pill" id="status-distribution" aria-live="polite"></span>
+-          </li>
+-          <li class="wizard-path__item" data-step="advanced">
+-            <span class="wizard-path__label">Advanced</span>
+-            <span class="wizard-path__pill" id="status-advanced" aria-live="polite"></span>
+-          </li>
+-          <li class="wizard-path__item" data-step="registration">
+-            <span class="wizard-path__label">Registration</span>
+-            <span class="wizard-path__pill" id="status-registration" aria-live="polite"></span>
+-          </li>
+-        </ol>
+-      </nav>
+-      <div class="theme-toggle" role="radiogroup" aria-labelledby="theme-toggle-label">
+-        <span id="theme-toggle-label" class="theme-toggle__label">Appearance</span>
+-        <div class="theme-toggle__options">
+-          <label class="theme-toggle__option">
+-            <input type="radio" name="ui-theme" value="auto" aria-label="Use system appearance" checked>
+-            <span>Auto</span>
+-          </label>
+-          <label class="theme-toggle__option">
+-            <input type="radio" name="ui-theme" value="light" aria-label="Use light theme">
+-            <span>Light</span>
+-          </label>
+-          <label class="theme-toggle__option">
+-            <input type="radio" name="ui-theme" value="dark" aria-label="Use dark theme">
+-            <span>Dark</span>
+-          </label>
++      <div class="header-left">
++        <div class="brand" aria-label="Dash Token Wizard">
++          <img class="brand__logo" src="https://media.dash.org/wp-content/uploads/dash-d-rounded-square-1000.png" alt="Dash logo" aria-hidden="true" width="48" height="48">
++          <span class="brand__title">Dash Token Wizard</span>
++        </div>
++      </div>
++      <div class="header-center">
++        <nav class="wizard-path-nav" aria-label="Wizard progress (textual)">
++          <ol class="wizard-path" role="list">
++            <li class="wizard-path__item" data-step="naming" aria-current="step">
++              <span class="wizard-path__label wizard-step">Naming</span>
++              <span class="wizard-path__pill pill" id="status-naming" aria-live="polite"></span>
++            </li>
++            <li class="wizard-path__item" data-step="permissions">
++              <span class="wizard-path__label wizard-step">Permissions</span>
++              <span class="wizard-path__pill pill" id="status-permissions" aria-live="polite"></span>
++            </li>
++            <li class="wizard-path__item" data-step="distribution">
++              <span class="wizard-path__label wizard-step">Distribution</span>
++              <span class="wizard-path__pill pill" id="status-distribution" aria-live="polite"></span>
++            </li>
++            <li class="wizard-path__item" data-step="advanced">
++              <span class="wizard-path__label wizard-step">Advanced</span>
++              <span class="wizard-path__pill pill" id="status-advanced" aria-live="polite"></span>
++            </li>
++            <li class="wizard-path__item" data-step="registration">
++              <span class="wizard-path__label wizard-step">Registration</span>
++              <span class="wizard-path__pill pill" id="status-registration" aria-live="polite"></span>
++            </li>
++          </ol>
++        </nav>
++      </div>
++      <div class="header-right">
++        <div class="theme-toggle" role="radiogroup" aria-labelledby="theme-toggle-label">
++          <span id="theme-toggle-label" class="theme-toggle__label">Appearance</span>
++          <div class="theme-toggle__options">
++            <label class="theme-toggle__option">
++              <input type="radio" name="ui-theme" value="auto" aria-label="Use system appearance" checked>
++              <span>Auto</span>
++            </label>
++            <label class="theme-toggle__option">
++              <input type="radio" name="ui-theme" value="light" aria-label="Use light theme">
++              <span>Light</span>
++            </label>
++            <label class="theme-toggle__option">
++              <input type="radio" name="ui-theme" value="dark" aria-label="Use dark theme">
++              <span>Dark</span>
++            </label>
++          </div>
+         </div>
+       </div>
+     </div>
+   </header>
+ 
+-  <main class="wizard-main" id="wizard" data-active-step="naming">
++  <main class="wizard-main wizard-container" id="wizard" data-active-step="naming">
++    <div class="wizard-title">
++      <h1 class="wizard-screen__title" id="step-title" tabindex="-1"></h1>
++    </div>
+     <section class="wizard-screen wizard-screen--active" id="screen-naming" data-step="naming">
+       <div class="wizard-screen__inner">
+         <form class="wizard-form" id="naming-form" novalidate>
+-          <h1 class="wizard-screen__title" tabindex="-1">What is the name of the token you would like to create?</h1>
++          <div class="wizard-screen__header" data-step-title-host="naming"></div>
+           <div class="wizard-field">
+             <label class="wizard-field__label" for="token-name">Token name</label>
+             <input class="wizard-field__input" id="token-name" name="token-name" type="text" inputmode="text" autocomplete="off" placeholder="Mega Awesome Token" required maxlength="64" aria-describedby="token-name-message">
+@@ -78,7 +87,7 @@
+     <section class="wizard-screen" id="screen-permissions" data-step="permissions" hidden>
+       <div class="wizard-screen__inner">
+         <form class="wizard-form" id="permissions-form" novalidate>
+-          <h1 class="wizard-screen__title" tabindex="-1">Who can manage token permissions?</h1>
++          <div class="wizard-screen__header" data-step-title-host="permissions"></div>
+           <p class="wizard-screen__subtitle">Choose the approval model before continuing.</p>
+           <fieldset class="wizard-fieldset" aria-describedby="permissions-message">
+             <legend class="wizard-field__label">Permission scope</legend>
+@@ -109,7 +118,7 @@
+     <section class="wizard-screen" id="screen-distribution" data-step="distribution" hidden>
+       <div class="wizard-screen__inner">
+         <form class="wizard-form" id="distribution-form" novalidate>
+-          <h1 class="wizard-screen__title" tabindex="-1">How will tokens be distributed?</h1>
++          <div class="wizard-screen__header" data-step-title-host="distribution"></div>
+           <p class="wizard-screen__subtitle">Select a distribution strategy for your token supply.</p>
+           <fieldset class="wizard-fieldset" aria-describedby="distribution-message">
+             <legend class="wizard-field__label">Distribution model</legend>
+@@ -140,7 +149,7 @@
+     <section class="wizard-screen" id="screen-advanced" data-step="advanced" hidden>
+       <div class="wizard-screen__inner">
+         <form class="wizard-form" id="advanced-form" novalidate>
+-          <h1 class="wizard-screen__title" tabindex="-1">Confirm advanced settings</h1>
++          <div class="wizard-screen__header" data-step-title-host="advanced"></div>
+           <p class="wizard-screen__subtitle">Review riskier options before you continue.</p>
+           <div class="wizard-field wizard-field--checkbox">
+             <label class="wizard-checkbox" for="advanced-confirm">
+@@ -160,7 +169,7 @@
+     <section class="wizard-screen" id="screen-registration" data-step="registration" hidden>
+       <div class="wizard-screen__inner">
+         <form class="wizard-form" id="registration-form" novalidate>
+-          <h1 class="wizard-screen__title" tabindex="-1">How would you like to register your token?</h1>
++          <div class="wizard-screen__header" data-step-title-host="registration"></div>
+           <p class="wizard-screen__subtitle" id="registration-options-label">Choose one registration method.</p>
+           <div class="wizard-options" role="group" aria-labelledby="registration-options-label">
+             <label class="wizard-option" data-method="mobile">
+diff --git a/styles.css b/styles.css
+--- a/styles.css
++++ b/styles.css
+@@ -9,6 +9,9 @@
+   --color-focus: hsla(210, 90%, 56%, 0.55);
+   --color-primary: hsl(210, 94%, 54%);
+   --color-primary-dark: hsl(210, 94%, 42%);
++  --color-pill-border: hsla(223, 30%, 62%, 0.6);
++  --color-pill-border-valid: hsla(210, 94%, 52%, 0.6);
++  --color-pill-border-invalid: hsla(223, 30%, 62%, 0.6);
+ 
+   --tint-1: hsl(231, 80%, 63%);
+   --tint-2: hsl(184, 60%, 44%);
+@@ -36,12 +39,19 @@
+   --radius-sm: 8px;
+   --radius-md: 12px;
+ 
+-  --font-size-xs: 0.875rem;
+-  --font-size-sm: 1rem;
+-  --font-size-md: 1.125rem;
+-  --font-size-lg: 1.5rem;
+-  --font-size-xl: 1.75rem;
+-  --font-size-2xl: 2.25rem;
++  --bp-xs: 350px;
++  --bp-sm: 600px;
++  --bp-md: 900px;
++  --bp-lg: 1200px;
++
++  --wizard-max-width: 720px;
++
++  --font-size-xs: clamp(0.8rem, 0.76rem + 0.3vw, 0.875rem);
++  --font-size-sm: clamp(0.95rem, 0.9rem + 0.3vw, 1rem);
++  --font-size-md: clamp(1.05rem, 1rem + 0.4vw, 1.125rem);
++  --font-size-lg: clamp(1.25rem, 1.1rem + 0.8vw, 1.5rem);
++  --font-size-xl: clamp(1.4rem, 1.2rem + 0.9vw, 1.75rem);
++  --font-size-2xl: clamp(1.6rem, 1.35rem + 1.2vw, 2.25rem);
+ 
+   --header-height: 72px;
+ 
+@@ -62,6 +72,9 @@
+   --color-focus: hsla(210, 94%, 62%, 0.6);
+   --color-primary: hsl(210, 94%, 68%);
+   --color-primary-dark: hsl(210, 94%, 54%);
++  --color-pill-border: hsla(225, 35%, 45%, 0.8);
++  --color-pill-border-valid: hsla(210, 94%, 68%, 0.6);
++  --color-pill-border-invalid: hsla(225, 35%, 45%, 0.8);
+ 
+   --tint-1: hsl(231, 80%, 72%);
+   --tint-2: hsl(184, 60%, 58%);
+@@ -82,18 +95,6 @@
+   color-scheme: dark;
+ }
+ 
+-html[data-theme='dark'] .wizard-path__pill {
+-  box-shadow: inset 0 0 0 1px hsla(225, 25%, 68%, 0.4);
+-}
+-
+-html[data-theme='dark'] .wizard-path__pill--valid {
+-  box-shadow: inset 0 0 0 1px hsla(132, 55%, 72%, 0.5);
+-}
+-
+-html[data-theme='dark'] .wizard-path__pill--invalid {
+-  box-shadow: inset 0 0 0 1px hsla(31, 95%, 74%, 0.55);
+-}
+-
+ html[data-theme='auto'] {
+   color-scheme: light;
+ }
+@@ -110,6 +111,9 @@
+     --color-focus: hsla(210, 94%, 62%, 0.6);
+     --color-primary: hsl(210, 94%, 68%);
+     --color-primary-dark: hsl(210, 94%, 54%);
++    --color-pill-border: hsla(225, 35%, 45%, 0.8);
++    --color-pill-border-valid: hsla(210, 94%, 68%, 0.6);
++    --color-pill-border-invalid: hsla(225, 35%, 45%, 0.8);
+ 
+     --tint-1: hsl(231, 80%, 72%);
+     --tint-2: hsl(184, 60%, 58%);
+@@ -130,17 +134,6 @@
+     color-scheme: dark;
+   }
+ 
+-  html[data-theme='auto'] .wizard-path__pill {
+-    box-shadow: inset 0 0 0 1px hsla(225, 25%, 68%, 0.4);
+-  }
+-
+-  html[data-theme='auto'] .wizard-path__pill--valid {
+-    box-shadow: inset 0 0 0 1px hsla(132, 55%, 72%, 0.5);
+-  }
+-
+-  html[data-theme='auto'] .wizard-path__pill--invalid {
+-    box-shadow: inset 0 0 0 1px hsla(31, 95%, 74%, 0.55);
+-  }
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+@@ -204,7 +197,6 @@
+ 
+ .wizard-header {
+   background: var(--color-surface);
+-  border-bottom: 1px solid var(--color-border);
+   position: sticky;
+   top: 0;
+   z-index: 10;
+@@ -213,24 +205,56 @@
+ }
+ 
+ .wizard-header__inner {
+-  max-width: 1200px;
++  max-width: var(--bp-lg);
+   margin: 0 auto;
+   width: 100%;
+   display: flex;
+-  flex-wrap: wrap;
+-  align-items: center;
+-  gap: var(--space-md);
+-  padding: var(--space-md) var(--space-xl);
+-  padding-left: calc(var(--space-xl) + env(safe-area-inset-left, 0px));
+-  padding-right: calc(var(--space-xl) + env(safe-area-inset-right, 0px));
+-  justify-content: space-between;
++  flex-direction: column;
++  align-items: stretch;
++  gap: var(--space-sm);
++  padding: calc(var(--space-md) + env(safe-area-inset-top, 0px)) var(--space-md) var(--space-md);
++}
++
++.header-left,
++.header-center,
++.header-right {
++  display: flex;
++  align-items: center;
++  width: 100%;
++}
++
++.header-left {
++  justify-content: flex-start;
++}
++
++.header-center {
++  justify-content: center;
++  padding: 0 var(--space-sm);
++  overflow-x: auto;
++  overscroll-behavior-x: contain;
++  scrollbar-width: thin;
++  -webkit-overflow-scrolling: touch;
++  scrollbar-color: hsla(228, 25%, 60%, 0.4) transparent;
++}
++
++.header-center::-webkit-scrollbar {
++  height: 4px;
++}
++
++.header-center::-webkit-scrollbar-thumb {
++  background: hsla(228, 25%, 60%, 0.4);
++  border-radius: 999px;
++}
++
++.header-right {
++  justify-content: flex-end;
+ }
+ 
+ .theme-toggle {
+   display: flex;
+   align-items: center;
+   gap: var(--space-sm);
+-  margin-left: auto;
++  margin-left: 0;
+   flex-wrap: wrap;
+ }
+ 
+@@ -288,16 +312,46 @@
+   outline-offset: 4px;
+ }
+ 
+-@media (max-width: 720px) {
++@media (min-width: var(--bp-sm)) {
++  .wizard-header__inner {
++    flex-direction: row;
++    align-items: center;
++    gap: var(--space-md);
++    padding: var(--space-md) var(--space-xl);
++  }
++
++  .header-left,
++  .header-right {
++    width: auto;
++    flex: 0 0 auto;
++  }
++
++  .header-center {
++    flex: 1 1 auto;
++    width: auto;
++    padding: 0 var(--space-md);
++  }
++
+   .theme-toggle {
+-    order: 3;
+-    width: 100%;
+-    justify-content: flex-start;
+-  }
+-
+-  .theme-toggle__options {
+-    width: 100%;
+-    justify-content: flex-start;
++    justify-content: flex-end;
++    width: auto;
++  }
++
++  .wizard-path {
++    flex-wrap: wrap;
++    white-space: normal;
++  }
++}
++
++@media (min-width: var(--bp-md)) {
++  .header-center {
++    overflow: visible;
++  }
++
++  .wizard-path {
++    flex-wrap: wrap;
++    white-space: normal;
++    justify-content: center;
+   }
+ }
+ 
+@@ -321,123 +375,97 @@
+ }
+ 
+ .wizard-path-nav {
+-  flex: 1;
+-  display: flex;
+-  justify-content: flex-start;
++  flex: 0 0 auto;
++  min-width: max-content;
++  min-width: fit-content;
++  display: flex;
+ }
+ 
+ .wizard-path {
+-  display: flex;
+-  flex: 1;
+-  justify-content: flex-start;
+-  align-items: center;
+-  flex-wrap: wrap;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  flex-wrap: nowrap;
+   gap: var(--space-sm);
+   font-size: var(--font-size-xs);
+-  padding: var(--space-xs) 0;
++  padding: var(--space-xs) var(--space-sm);
+   margin: 0;
+   list-style: none;
+   color: var(--color-muted);
+   cursor: default;
++  white-space: nowrap;
+ }
+ 
+ .wizard-path__item {
+-  --progress-tint-active: var(--color-primary);
+-  --progress-tint-dim: hsla(228, 30%, 45%, 0.72);
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   gap: var(--space-xs);
+   padding: var(--space-2xs) var(--space-sm) var(--space-2xs) 0;
+-  color: var(--progress-tint-dim);
+   font-weight: 600;
+   pointer-events: none;
+   cursor: default;
+   z-index: 1;
+ }
+ 
+-.wizard-path__item:not(:first-child)::before {
+-  content: '·';
+-  margin: 0 var(--space-2xs);
+-  color: var(--color-muted);
+-}
+-
+-.wizard-path__label {
++.wizard-step {
+   font-weight: 600;
+   white-space: nowrap;
++  color: var(--color-text);
++  transition: color var(--transition-duration) var(--transition-easing),
++    opacity var(--transition-duration) var(--transition-easing);
++}
++
++.wizard-path__item.is-future .wizard-step {
++  opacity: 0.6;
++}
++
++.wizard-path__item.is-active .wizard-step,
++.wizard-path__item[aria-current="step"] .wizard-step,
++.wizard-path__item.is-complete .wizard-step {
++  opacity: 1;
+ }
+ 
+ .wizard-path__pill {
+-  display: none;
++  min-width: 48px;
++  min-height: 24px;
++}
++
++.pill {
++  display: inline-flex;
+   align-items: center;
+   justify-content: center;
+-  min-width: 44px;
+-  height: 22px;
+-  padding: 0 var(--space-xs);
++  padding: 0 var(--space-sm);
+   border-radius: 999px;
+   font-weight: 600;
+   font-size: 0.75rem;
+   letter-spacing: 0.01em;
+   background: var(--color-surface-alt);
+   color: var(--color-text);
+-  box-shadow: inset 0 0 0 1px hsla(225, 30%, 40%, 0.35);
++  border: 1px solid var(--color-pill-border);
+   line-height: 1;
+-}
+-
+-.wizard-path__pill--visible {
+-  display: inline-flex;
+-}
+-
+-.wizard-path__pill--valid {
+-  background: var(--tint-5-wash);
+-  box-shadow: inset 0 0 0 1px hsla(132, 55%, 30%, 0.4);
+-}
+-
+-.wizard-path__pill--invalid {
+-  background: var(--tint-4-wash);
+-  box-shadow: inset 0 0 0 1px hsla(31, 95%, 32%, 0.45);
+-}
+-
+-.wizard-path__item.is-active .wizard-path__label,
+-.wizard-path__item[aria-current="step"] .wizard-path__label {
+-  color: var(--progress-tint-active);
+-}
+-
+-.wizard-path__item.is-complete .wizard-path__label {
+-  color: var(--progress-tint-active);
+-}
+-
+-.wizard-path__item.is-future .wizard-path__label {
+-  opacity: 0.65;
+-}
+-
+-.wizard-path__item[data-step="naming"] {
+-  --progress-tint-active: var(--tint-1);
+-  --progress-tint-dim: var(--tint-1-dim);
+-}
+-
+-.wizard-path__item[data-step="permissions"] {
+-  --progress-tint-active: var(--tint-2);
+-  --progress-tint-dim: var(--tint-2-dim);
+-}
+-
+-.wizard-path__item[data-step="distribution"] {
+-  --progress-tint-active: var(--tint-3);
+-  --progress-tint-dim: var(--tint-3-dim);
+-}
+-
+-.wizard-path__item[data-step="advanced"] {
+-  --progress-tint-active: var(--tint-4);
+-  --progress-tint-dim: var(--tint-4-dim);
+-}
+-
+-.wizard-path__item[data-step="registration"] {
+-  --progress-tint-active: var(--tint-5);
+-  --progress-tint-dim: var(--tint-5-dim);
+-}
+-
+-
+-@media (prefers-color-scheme: dark) {    opacity: 0.4;
++  transition: border-color var(--transition-duration) var(--transition-easing);
++}
++
++.pill.valid {
++  border-color: var(--color-pill-border-valid);
++}
++
++.pill.invalid {
++  border-color: var(--color-pill-border-invalid);
++}
++
++.wizard-screen__header {
++  display: block;
++}
++
++.wizard-screen__header:empty {
++  display: none;
++}
++
++@media (prefers-color-scheme: dark) {
++  .wizard-path__item.is-future .wizard-step {
++    opacity: 0.4;
+   }
+ 
+   .wizard-option__check {
+@@ -467,15 +495,25 @@
+   flex: 1;
+   width: 100%;
+   min-height: calc(100vh - var(--header-height));
+-  padding: calc(var(--space-lg)) calc(var(--space-xl));
+-  padding-bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px));
+-  padding-left: calc(var(--space-xl) + env(safe-area-inset-left, 0px));
+-  padding-right: calc(var(--space-xl) + env(safe-area-inset-right, 0px));
++  padding: var(--space-lg) var(--space-md);
++  padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+   background: var(--color-background);
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: var(--space-lg);
++}
++
++.wizard-container {
++  width: 100%;
++  margin: 0 auto;
++}
++
++.wizard-title {
++  width: 100%;
++  max-width: 100%;
++  margin: 0 auto;
++  text-align: center;
+ }
+ 
+ .wizard-screen {
+@@ -484,7 +522,8 @@
+   background: var(--color-surface);
+   border-radius: var(--radius-md);
+   border: 1px solid var(--color-border);
+-  padding: var(--space-xl) var(--space-xl);
++  max-width: 100%;
++  padding: var(--space-lg) var(--space-md);
+   opacity: 0;
+   transform: translateY(12px);
+   transition: opacity var(--transition-duration) var(--transition-easing), transform var(--transition-duration) var(--transition-easing);
+@@ -506,7 +545,7 @@
+ .wizard-screen__inner {
+   flex: 1;
+   width: 100%;
+-  max-width: 960px;
++  max-width: 100%;
+   margin: 0 auto;
+   display: flex;
+   flex-direction: column;
+@@ -522,7 +561,8 @@
+ 
+ .wizard-screen__title {
+   font-size: var(--font-size-2xl);
+-  margin: 0 0 var(--space-md);
++  margin: 0;
++  text-align: center;
+ }
+ 
+ .wizard-screen__subtitle {
+@@ -534,6 +574,16 @@
+   display: grid;
+   gap: var(--space-xs);
+   margin-bottom: var(--space-lg);
++}
++
++.wizard-field__input {
++  width: 100%;
++}
++
++.wizard-fieldset input:not([type="radio"]):not([type="checkbox"]),
++.wizard-fieldset select,
++.wizard-fieldset textarea {
++  width: 100%;
+ }
+ 
+ .wizard-fieldset {
+@@ -930,57 +980,62 @@
+   font-weight: 700;
+ }
+ 
+-@media (max-width: 640px) {
++@media (min-width: var(--bp-sm)) {
+   .wizard-main {
+-    padding: var(--space-lg) var(--space-md);
+-    padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+-    padding-left: calc(var(--space-md) + env(safe-area-inset-left, 0px));
+-    padding-right: calc(var(--space-md) + env(safe-area-inset-right, 0px));
+-  }
+-
+-  .wizard-header__inner {
+-    justify-content: flex-start;
+-  }
+-
+-  .wizard-path-nav {
+-    width: 100%;
+-  }
+-
++    padding: var(--space-xl) var(--space-xl);
++    padding-bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px));
++  }
++
++  .wizard-title,
++  .wizard-screen__inner {
++    max-width: var(--wizard-max-width);
++  }
++
++  .wizard-screen {
++    max-width: calc(var(--wizard-max-width) + 2 * var(--space-xl));
++    padding: var(--space-xl) var(--space-xl);
++  }
++}
++
++@media (min-width: var(--bp-md)) {
++  .wizard-main {
++    padding-left: calc(var(--space-xl) + env(safe-area-inset-left, 0px));
++    padding-right: calc(var(--space-xl) + env(safe-area-inset-right, 0px));
++    padding-bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px));
++  }
++}
++
++@media (max-width: calc(var(--bp-sm) - 1px)) {
+   .wizard-path {
+     justify-content: flex-start;
+   }
+ 
+-  .wizard-actions--sticky {
+-    position: sticky;
+-    bottom: 0;
+-    left: 0;
+-    right: 0;
+-    padding: var(--space-sm) var(--space-md);
+-    background: var(--color-surface);
+-    border-top: 1px solid var(--color-border);
+-    z-index: 5;
+-  }
+-
+-}
+-
+-@media (max-width: 700px) {
+-  .wizard-header__inner {
+-    flex-direction: column;
+-    align-items: flex-start;
+-    padding: var(--space-md);
++  .theme-toggle {
++    width: 100%;
++    justify-content: flex-end;
++  }
++
++  .theme-toggle__options {
++    width: auto;
+   }
+ 
+   .wizard-screen {
+-    padding: var(--space-lg) var(--space-md);
+-  }
+-}
+-
+-@media (max-width: 480px) {
+-  .wizard-screen {
+-    padding: var(--space-md);
+-  }
+-
+-  .wizard-screen__title {
+-    font-size: 1.5rem;
+-  }
+-}
++    border-radius: var(--radius-sm);
++  }
++}
++
++@media (max-width: calc(var(--bp-xs) - 1px)) {
++  .wizard-path {
++    gap: var(--space-2xs);
++  }
++
++  .wizard-path__item {
++    gap: var(--space-2xs);
++  }
++
++  .pill {
++    font-size: 0.7rem;
++    padding: 0 var(--space-2xs);
++    min-width: 40px;
++  }
++}
+diff --git a/app.js b/app.js
+--- a/app.js
++++ b/app.js
+@@ -14,6 +14,13 @@
+     advanced: 'Advanced',
+     registration: 'Registration'
+   };
++  const STEP_TITLES = {
++    naming: 'What is the name of the token you would like to create?',
++    permissions: 'Who can manage token permissions?',
++    distribution: 'How should new tokens be distributed?',
++    advanced: 'Advanced settings',
++    registration: 'How would you like to register your token?'
++  };
+ 
+   function getStepIndex(stepId) {
+     return STEP_SEQUENCE.indexOf(stepId);
+@@ -54,7 +61,7 @@
+ 
+   function createDefaultWizardState() {
+     const steps = STEP_SEQUENCE.reduce((accumulator, id) => {
+-      accumulator[id] = { id, validity: 'unknown', touched: false };
++      accumulator[id] = { id, validity: 'invalid', touched: false };
+       return accumulator;
+     }, {});
+ 
+@@ -136,6 +143,15 @@
+   const advancedMessage = document.getElementById('advanced-message');
+   const advancedNextButton = document.getElementById('advanced-next');
+ 
++  const stepTitleElement = document.getElementById('step-title');
++  const stepTitleHosts = STEP_SEQUENCE.reduce((accumulator, stepId) => {
++    const host = document.querySelector(`[data-step-title-host="${stepId}"]`);
++    if (host) {
++      accumulator[stepId] = host;
++    }
++    return accumulator;
++  }, {});
++
+   let permissionsUI = createPermissionsUI(permissionsForm);
+   let distributionUI = createDistributionUI(distributionForm);
+   let advancedUI = createAdvancedUI(advancedForm);
+@@ -360,6 +376,7 @@
+     });
+     updateRegistrationPreviewVisibility();
+     refreshFlow({ initial: true, suppressFocus: true });
++    updateStepTitle(currentScreenId);
+   }
+ 
+   function hydrateFormsFromState() {
+@@ -782,11 +799,9 @@
+         if (shouldShow) {
+           definition.element.classList.add('wizard-screen--active');
+           definition.element.removeAttribute('hidden');
+-          if (!suppressFocus) {
+-            const targetHeading = definition.element.querySelector('h1');
+-            if (targetHeading) {
+-              requestAnimationFrame(() => targetHeading.focus({ preventScroll: false }));
+-            }
++          updateStepTitle(definition.id);
++          if (!suppressFocus && stepTitleElement) {
++            requestAnimationFrame(() => stepTitleElement.focus({ preventScroll: false }));
+           }
+         } else {
+           definition.element.classList.remove('wizard-screen--active');
+@@ -870,13 +885,27 @@
+     syncRegistrationPreflightUI();
+   }
+ 
++  function updateStepTitle(stepId) {
++    if (!stepTitleElement) {
++      return;
++    }
++    const host = stepTitleHosts[stepId];
++    if (host && stepTitleElement.parentElement !== host) {
++      host.prepend(stepTitleElement);
++    }
++    const titleText = STEP_TITLES[stepId] || STEP_LABELS[stepId] || '';
++    if (stepTitleElement.textContent !== titleText) {
++      stepTitleElement.textContent = titleText;
++    }
++  }
++
+   function getStepState(stepId) {
+     return wizardState.steps[stepId];
+   }
+ 
+   function getStepStatus(stepId) {
+     const step = getStepState(stepId);
+-    return step ? step.validity : 'unknown';
++    return step && step.validity === 'valid' ? 'valid' : 'invalid';
+   }
+ 
+   function updateStepState(stepId, updates) {
+@@ -928,42 +957,23 @@
+       return;
+     }
+     const status = getStepStatus(stepId);
+-    let text = '';
+-    if (status === 'valid') {
+-      text = 'Valid';
+-    } else if (status === 'invalid') {
+-      text = 'Invalid';
+-    }
++    const isValid = status === 'valid';
++    const text = isValid ? 'Valid' : 'Invalid';
+     if (element.textContent !== text) {
+       element.textContent = text;
+     }
+-    element.dataset.status = status;
+-    element.classList.remove('wizard-path__pill--valid', 'wizard-path__pill--invalid', 'wizard-path__pill--visible');
+-    if (status === 'valid') {
+-      element.classList.add('wizard-path__pill--valid', 'wizard-path__pill--visible');
+-      element.setAttribute('aria-label', `${STEP_LABELS[stepId] || stepId} step status: Valid`);
+-      element.setAttribute('aria-hidden', 'false');
+-    } else if (status === 'invalid') {
+-      element.classList.add('wizard-path__pill--invalid', 'wizard-path__pill--visible');
+-      element.setAttribute('aria-label', `${STEP_LABELS[stepId] || stepId} step status: Invalid`);
+-      element.setAttribute('aria-hidden', 'false');
+-    } else {
+-      element.removeAttribute('aria-label');
+-      element.setAttribute('aria-hidden', 'true');
+-    }
++    element.classList.add('pill');
++    element.dataset.status = isValid ? 'valid' : 'invalid';
++    element.classList.remove('valid', 'invalid');
++    element.classList.add(isValid ? 'valid' : 'invalid');
++    element.setAttribute('aria-label', `${STEP_LABELS[stepId] || stepId} step status: ${text}`);
++    element.setAttribute('aria-hidden', 'false');
+   }
+ 
+   function updateStepStatusFromValidation(stepId, validation, touched) {
+     const step = getStepState(stepId);
+     const nextTouched = touched || (step && step.touched);
+-    let nextValidity = step ? step.validity : 'unknown';
+-    if (validation.valid) {
+-      nextValidity = 'valid';
+-    } else if (nextTouched) {
+-      nextValidity = 'invalid';
+-    } else {
+-      nextValidity = 'unknown';
+-    }
++    const nextValidity = validation.valid ? 'valid' : 'invalid';
+     updateStepState(stepId, { validity: nextValidity, touched: nextTouched });
+   }
+ 
+@@ -1030,14 +1040,19 @@
+           const stepState = state.steps[stepId];
+ 
+           if (persisted && typeof persisted === 'object') {
+-            if (persisted.validity === 'valid' || persisted.validity === 'invalid' || persisted.validity === 'unknown') {
+-              stepState.validity = persisted.validity;
++            if (persisted.validity === 'valid') {
++              stepState.validity = 'valid';
++            } else if (persisted.validity === 'invalid' || persisted.validity === 'unknown') {
++              stepState.validity = 'invalid';
+             }
+             if (typeof persisted.touched === 'boolean') {
+               stepState.touched = persisted.touched;
+             }
+-          } else if (legacyStatus === 'valid' || legacyStatus === 'invalid') {
+-            stepState.validity = legacyStatus;
++          } else if (legacyStatus === 'valid') {
++            stepState.validity = 'valid';
++            stepState.touched = true;
++          } else if (legacyStatus === 'invalid') {
++            stepState.validity = 'invalid';
+             stepState.touched = true;
+           }
+         });

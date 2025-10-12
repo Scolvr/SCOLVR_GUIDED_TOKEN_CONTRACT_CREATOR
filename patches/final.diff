@@ -1,0 +1,1786 @@
+diff --git a/app.js b/app.js
+index 0000000..0000000 100644
+--- a/app.js
++++ b/app.js
+@@
+-  function createDefaultWizardState() {
++  const DEFAULT_KEEP_HISTORY = {
++    transfers: true,
++    mints: true,
++    burns: true,
++    freezes: false
++  };
++
++  const DEFAULT_CHANGE_CONTROL_FLAGS = {
++    freeze: true,
++    unfreeze: true,
++    destroyFrozen: false,
++    emergency: false,
++    admin: true
++  };
++
++  function createDefaultWizardState() {
+     const steps = STEP_SEQUENCE.reduce((accumulator, id) => {
+       accumulator[id] = { id, validity: 'unknown', touched: false };
+       return accumulator;
+     }, {});
+     return {
+       active: 'naming',
+       furthestValidIndex: -1,
+       steps,
+       form: {
+         tokenName: '',
+-        permissions: { scope: '' },
+-        distribution: { type: '' },
+-        advanced: { confirmed: false },
++        permissions: {
++          decimals: 2,
++          baseSupply: '',
++          useMaxSupply: false,
++          maxSupply: '',
++          keepsHistory: { ...DEFAULT_KEEP_HISTORY },
++          startAsPaused: false,
++          allowTransferToFrozenBalance: false
++        },
++        distribution: {
++          cadence: {
++            type: 'BlockBasedDistribution',
++            intervalBlocks: '10',
++            intervalSeconds: '60',
++            epoch: 'monthly',
++            startBlock: '',
++            startTimestamp: ''
++          },
++          emission: {
++            type: 'FixedAmount',
++            amount: '100',
++            min: '10',
++            max: '100',
++            stepCount: '4',
++            decreasePerIntervalNumerator: '1',
++            decreasePerIntervalDenominator: '2',
++            distributionStartAmount: '500',
++            trailingDistributionIntervalAmount: '25'
++          }
++        },
++        advanced: {
++          tradeMode: 'permissionless',
++          changeControl: { ...DEFAULT_CHANGE_CONTROL_FLAGS }
++        },
+         registration: {
+           method: '',
+           preflight: {
+             mobile: { qrPrepared: false },
+             det: { jsonPreviewed: false },
+@@
+   const wizardState = loadState();
+   const tokenNamePattern = createTokenNamePattern();
+   const wizardElement = document.getElementById('wizard');
+@@
+-  const permissionsRadios = Array.from(document.querySelectorAll('input[name="permissions-scope"]'));
+-  const permissionsChoices = permissionsRadios.map((radio) => radio.closest('.wizard-choice'));
+   const permissionsMessage = document.getElementById('permissions-message');
+   const permissionsNextButton = document.getElementById('permissions-next');
+-  const distributionRadios = Array.from(document.querySelectorAll('input[name="distribution-type"]'));
+-  const distributionChoices = distributionRadios.map((radio) => radio.closest('.wizard-choice'));
+   const distributionMessage = document.getElementById('distribution-message');
+   const distributionNextButton = document.getElementById('distribution-next');
+-  const advancedCheckbox = document.getElementById('advanced-confirm');
+-  const advancedCheckboxContainer = advancedCheckbox ? advancedCheckbox.closest('.wizard-checkbox') : null;
+   const advancedMessage = document.getElementById('advanced-message');
+   const advancedNextButton = document.getElementById('advanced-next');
+-
+-  let permissionsUI = null;
+-  let distributionUI = null;
+-  let advancedUI = null;
+@@
+-  const advancedMessage = document.getElementById('advanced-message');
+-  const advancedNextButton = document.getElementById('advanced-next');
+-
+-  let permissionsUI = null;
+-  let distributionUI = null;
+-  let advancedUI = null;
++  const advancedMessage = document.getElementById('advanced-message');
++  const advancedNextButton = document.getElementById('advanced-next');
++
++  let permissionsUI = createPermissionsUI(permissionsForm);
++  let distributionUI = createDistributionUI(distributionForm);
++  let advancedUI = createAdvancedUI(advancedForm);
+@@
+-  tokenNameInput.addEventListener('input', handleNamingInput);
+-  tokenNameInput.addEventListener('blur', () => evaluateNaming({ touched: true }));
+-  permissionsRadios.forEach((radio) => radio.addEventListener('change', handlePermissionsChange));
+-  distributionRadios.forEach((radio) => radio.addEventListener('change', handleDistributionChange));
+-  if (advancedCheckbox) {
+-    advancedCheckbox.addEventListener('change', handleAdvancedChange);
+-  }
++  tokenNameInput.addEventListener('input', handleNamingInput);
++  tokenNameInput.addEventListener('blur', () => evaluateNaming({ touched: true }));
+   if (registrationOptions) {
+     registrationOptions.addEventListener('change', handleRegistrationSelection);
+   }
+@@
+-  function hydrateFormsFromState() {
+-    tokenNameInput.value = wizardState.form.tokenName || '';
+-
+-    const storedScope = wizardState.form.permissions.scope || '';
+-    permissionsRadios.forEach((radio) => {
+-      radio.checked = storedScope === radio.value;
+-    });
+-    updateChoiceSelection(permissionsChoices, permissionsRadios);
+-
+-    const storedDistribution = wizardState.form.distribution.type || '';
+-    distributionRadios.forEach((radio) => {
+-      radio.checked = storedDistribution === radio.value;
+-    });
+-    updateChoiceSelection(distributionChoices, distributionRadios);
+-
+-    if (advancedCheckbox) {
+-      advancedCheckbox.checked = Boolean(wizardState.form.advanced.confirmed);
+-    }
+-    if (advancedCheckboxContainer) {
+-      advancedCheckboxContainer.classList.toggle('wizard-checkbox--checked', Boolean(wizardState.form.advanced.confirmed));
+-    }
+-
+-    syncRegistrationSelection();
+-    syncRegistrationPreflightUI();
+-  }
++  function hydrateFormsFromState() {
++    tokenNameInput.value = wizardState.form.tokenName || '';
++
++    if (permissionsUI && typeof permissionsUI.setValues === 'function') {
++      permissionsUI.setValues(wizardState.form.permissions);
++    }
++    if (distributionUI && typeof distributionUI.setValues === 'function') {
++      distributionUI.setValues(wizardState.form.distribution);
++    }
++    if (advancedUI && typeof advancedUI.setValues === 'function') {
++      advancedUI.setValues(wizardState.form.advanced);
++    }
++
++    syncRegistrationSelection();
++    syncRegistrationPreflightUI();
++  }
+@@
+-  function handlePermissionsChange() {
+-    evaluatePermissions({ touched: true });
+-  }
+-
+-  function evaluatePermissions({ touched = false } = {}) {
+-    updateChoiceSelection(permissionsChoices, permissionsRadios);
+-    const selected = permissionsRadios.find((radio) => radio.checked);
+-    const result = selected
+-      ? { valid: true, message: '' }
+-      : { valid: false, message: 'Select who can approve permission changes.' };
+-    permissionsMessage.textContent = touched && !result.valid ? result.message : '';
+-    permissionsNextButton.disabled = !result.valid;
+-    wizardState.form.permissions.scope = selected ? selected.value : '';
+-    updateStepStatusFromValidation('permissions', result, touched);
+-    persistState();
+-    return result;
+-  }
+-
+-  function handleDistributionChange() {
+-    evaluateDistribution({ touched: true });
+-  }
+-
+-  function evaluateDistribution({ touched = false } = {}) {
+-    updateChoiceSelection(distributionChoices, distributionRadios);
+-    const selected = distributionRadios.find((radio) => radio.checked);
+-    const result = selected
+-      ? { valid: true, message: '' }
+-      : { valid: false, message: 'Select a distribution model.' };
+-    distributionMessage.textContent = touched && !result.valid ? result.message : '';
+-    distributionNextButton.disabled = !result.valid;
+-    wizardState.form.distribution.type = selected ? selected.value : '';
+-    updateStepStatusFromValidation('distribution', result, touched);
+-    persistState();
+-    return result;
+-  }
+-
+-  function handleAdvancedChange() {
+-    evaluateAdvanced({ touched: true });
+-  }
+-
+-  function evaluateAdvanced({ touched = false } = {}) {
+-    const confirmed = Boolean(advancedCheckbox && advancedCheckbox.checked);
+-    if (advancedCheckboxContainer) {
+-      advancedCheckboxContainer.classList.toggle('wizard-checkbox--checked', confirmed);
+-    }
+-    const result = confirmed
+-      ? { valid: true, message: '' }
+-      : { valid: false, message: 'Confirm the advanced configuration before continuing.' };
+-    advancedMessage.textContent = touched && !result.valid ? result.message : '';
+-    advancedNextButton.disabled = !result.valid;
+-    wizardState.form.advanced.confirmed = confirmed;
+-    updateStepStatusFromValidation('advanced', result, touched);
+-    persistState();
+-    return result;
+-  }
++  function evaluatePermissions({ touched = false } = {}) {
++    if (!permissionsUI || typeof permissionsUI.getValues !== 'function') {
++      return { valid: true, message: '' };
++    }
++
++    const values = permissionsUI.getValues();
++    const keepsHistory = normalizeKeepsHistory(values.keepsHistory);
++    const decimals = Number.parseInt(values.decimals, 10);
++
++    let message = '';
++    let valid = true;
++
++    if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) {
++      message = 'Decimals must be between 0 and 18.';
++      valid = false;
++    }
++
++    const normalizedBase = valid ? normalizeTokenAmount(values.baseSupply) : null;
++    if (valid && normalizedBase === null) {
++      message = 'Enter a numeric base supply.';
++      valid = false;
++    }
++
++    let normalizedMax = null;
++    if (valid && values.useMaxSupply) {
++      normalizedMax = normalizeTokenAmount(values.maxSupply);
++      if (normalizedMax === null) {
++        message = 'Enter a numeric max supply or disable the limit.';
++        valid = false;
++      }
++    }
++
++    if (valid && normalizedMax !== null && normalizedBase !== null) {
++      try {
++        if (BigInt(normalizedMax) < BigInt(normalizedBase)) {
++          message = 'Max supply must be greater than or equal to base supply.';
++          valid = false;
++        }
++      } catch (error) {
++        message = 'Unable to compare supply values.';
++        valid = false;
++      }
++    }
++
++    const result = valid ? { valid: true, message: '' } : { valid: false, message };
++
++    permissionsMessage.textContent = touched && !result.valid ? result.message : '';
++    permissionsNextButton.disabled = !result.valid;
++
++    wizardState.form.permissions = {
++      decimals: Number.isInteger(decimals) ? decimals : wizardState.form.permissions.decimals,
++      baseSupply: values.baseSupply,
++      useMaxSupply: Boolean(values.useMaxSupply),
++      maxSupply: values.useMaxSupply ? values.maxSupply : '',
++      keepsHistory,
++      startAsPaused: Boolean(values.startAsPaused),
++      allowTransferToFrozenBalance: Boolean(values.allowTransferToFrozenBalance)
++    };
++
++    updateStepStatusFromValidation('permissions', result, touched);
++    persistState();
++
++    if (result.valid) {
++      scheduleServerValidation('permissions', () => buildPermissionsValidationPayload());
++    } else {
++      cancelPendingValidation('permissions');
++    }
++
++    return result;
++  }
++
++  function evaluateDistribution({ touched = false } = {}) {
++    if (!distributionUI || typeof distributionUI.getValues !== 'function') {
++      return { valid: true, message: '' };
++    }
++
++    const values = cloneDistributionValues(distributionUI.getValues());
++    const validation = validateDistributionValues(values);
++
++    distributionMessage.textContent = touched && !validation.valid ? validation.message : '';
++    distributionNextButton.disabled = !validation.valid;
++
++    wizardState.form.distribution = values;
++
++    updateStepStatusFromValidation('distribution', validation, touched);
++    persistState();
++
++    if (validation.valid) {
++      scheduleServerValidation('distribution', () => buildDistributionValidationPayload());
++    } else {
++      cancelPendingValidation('distribution');
++    }
++
++    return validation;
++  }
++
++  function evaluateAdvanced({ touched = false } = {}) {
++    if (!advancedUI || typeof advancedUI.getValues !== 'function') {
++      return { valid: true, message: '' };
++    }
++
++    const values = advancedUI.getValues();
++    const changeControl = normalizeChangeControl(values.changeControl);
++    const tradeMode = typeof values.tradeMode === 'string' ? values.tradeMode : 'permissionless';
++    const allowedTradeModes = ['permissionless', 'approvalRequired', 'closed'];
++
++    wizardState.form.advanced = {
++      tradeMode,
++      changeControl
++    };
++
++    let message = '';
++    let valid = allowedTradeModes.includes(tradeMode);
++
++    if (!valid) {
++      message = 'Select a trade mode.';
++    }
++
++    const configuration = valid ? buildAdvancedConfiguration() : null;
++    if (valid && !configuration) {
++      valid = false;
++      message = 'Complete the earlier steps before final validation.';
++    }
++
++    const result = valid ? { valid: true, message: '' } : { valid: false, message };
++
++    advancedMessage.textContent = touched && !result.valid ? result.message : '';
++    advancedNextButton.disabled = !result.valid;
++
++    updateStepStatusFromValidation('advanced', result, touched);
++    persistState();
++
++    if (result.valid) {
++      scheduleServerValidation('advanced', () => ({ configuration }));
++    } else {
++      cancelPendingValidation('advanced');
++    }
++
++    return result;
++  }
+@@
+   function fallbackCopyToClipboard(text) {
+     const textarea = document.createElement('textarea');
+     textarea.value = text;
+     textarea.setAttribute('readonly', '');
+     textarea.style.position = 'absolute';
+     textarea.style.left = '-9999px';
+     document.body.appendChild(textarea);
+     textarea.select();
+     try {
+       const successful = document.execCommand('copy');
+       announce(successful ? 'JSON payload copied to clipboard.' : 'Unable to copy JSON automatically.');
+     } catch (error) {
+       announce('Unable to copy JSON automatically.');
+     } finally {
+       textarea.remove();
+     }
+   }
++
++  function createPermissionsUI(form) {
++    if (!form) {
++      return null;
++    }
++    const fieldset = form.querySelector('.wizard-fieldset');
++    if (!fieldset) {
++      return null;
++    }
++
++    fieldset.innerHTML = `
++      <legend class="wizard-field__label">Token supply controls</legend>
++      <div class="wizard-field">
++        <label class="wizard-field__label" for="permissions-decimals">Decimals</label>
++        <input class="wizard-field__input" id="permissions-decimals" name="permissions-decimals" type="number" min="0" max="18" step="1" required>
++        <p class="wizard-field__hint">0-18 decimal places supported.</p>
++      </div>
++      <div class="wizard-field">
++        <label class="wizard-field__label" for="permissions-base-supply">Base supply</label>
++        <input class="wizard-field__input" id="permissions-base-supply" name="permissions-base-supply" type="text" inputmode="numeric" pattern="\d*" placeholder="100000" autocomplete="off" required>
++        <p class="wizard-field__hint">Whole token amount created at genesis.</p>
++      </div>
++      <div class="wizard-field wizard-field--checkbox">
++        <label class="wizard-checkbox" for="permissions-use-max">
++          <input class="wizard-checkbox__input" id="permissions-use-max" type="checkbox">
++          <span class="wizard-checkbox__label">Limit total supply</span>
++        </label>
++      </div>
++      <div class="wizard-field" id="permissions-max-field">
++        <label class="wizard-field__label" for="permissions-max-supply">Max supply</label>
++        <input class="wizard-field__input" id="permissions-max-supply" name="permissions-max-supply" type="text" inputmode="numeric" pattern="\d*" placeholder="500000" autocomplete="off">
++        <p class="wizard-field__hint">Leave blank to allow unlimited growth.</p>
++      </div>
++      <fieldset class="wizard-fieldset wizard-fieldset--nested" id="permissions-history">
++        <legend class="wizard-field__label">History tracking</legend>
++        <div class="wizard-field wizard-field--checkbox">
++          <label class="wizard-checkbox" for="permissions-history-transfers">
++            <input class="wizard-checkbox__input" id="permissions-history-transfers" type="checkbox">
++            <span class="wizard-checkbox__label">Track transfers</span>
++          </label>
++        </div>
++        <div class="wizard-field wizard-field--checkbox">
++          <label class="wizard-checkbox" for="permissions-history-mints">
++            <input class="wizard-checkbox__input" id="permissions-history-mints" type="checkbox">
++            <span class="wizard-checkbox__label">Track mints</span>
++          </label>
++        </div>
++        <div class="wizard-field wizard-field--checkbox">
++          <label class="wizard-checkbox" for="permissions-history-burns">
++            <input class="wizard-checkbox__input" id="permissions-history-burns" type="checkbox">
++            <span class="wizard-checkbox__label">Track burns</span>
++          </label>
++        </div>
++        <div class="wizard-field wizard-field--checkbox">
++          <label class="wizard-checkbox" for="permissions-history-freezes">
++            <input class="wizard-checkbox__input" id="permissions-history-freezes" type="checkbox">
++            <span class="wizard-checkbox__label">Track freezes</span>
++          </label>
++        </div>
++      </fieldset>
++      <div class="wizard-field wizard-field--checkbox">
++        <label class="wizard-checkbox" for="permissions-start-paused">
++          <input class="wizard-checkbox__input" id="permissions-start-paused" type="checkbox">
++          <span class="wizard-checkbox__label">Start the token paused</span>
++        </label>
++      </div>
++      <div class="wizard-field wizard-field--checkbox">
++        <label class="wizard-checkbox" for="permissions-allow-frozen">
++          <input class="wizard-checkbox__input" id="permissions-allow-frozen" type="checkbox">
++          <span class="wizard-checkbox__label">Allow transfers to frozen balances</span>
++        </label>
++      </div>
++    `;
++
++    const decimalsInput = form.querySelector('#permissions-decimals');
++    const baseSupplyInput = form.querySelector('#permissions-base-supply');
++    const maxSupplyToggle = form.querySelector('#permissions-use-max');
++    const maxSupplyField = form.querySelector('#permissions-max-field');
++    const maxSupplyInput = form.querySelector('#permissions-max-supply');
++    const startPausedInput = form.querySelector('#permissions-start-paused');
++    const allowFrozenInput = form.querySelector('#permissions-allow-frozen');
++    const keepsHistoryInputs = {
++      transfers: form.querySelector('#permissions-history-transfers'),
++      mints: form.querySelector('#permissions-history-mints'),
++      burns: form.querySelector('#permissions-history-burns'),
++      freezes: form.querySelector('#permissions-history-freezes')
++    };
++
++    function syncMaxSupplyVisibility(checked) {
++      if (!maxSupplyField || !maxSupplyInput) {
++        return;
++      }
++      if (checked) {
++        maxSupplyField.removeAttribute('hidden');
++        maxSupplyInput.removeAttribute('disabled');
++      } else {
++        maxSupplyField.setAttribute('hidden', '');
++        maxSupplyInput.value = '';
++        maxSupplyInput.setAttribute('disabled', '');
++      }
++    }
++
++    const inputs = [decimalsInput, baseSupplyInput, maxSupplyInput];
++    inputs.forEach((input) => {
++      if (!input) return;
++      input.addEventListener('input', () => evaluatePermissions({ touched: true }));
++    });
++
++    Object.values(keepsHistoryInputs).forEach((input) => {
++      if (!input) return;
++      input.addEventListener('change', () => evaluatePermissions({ touched: true }));
++    });
++
++    if (maxSupplyToggle) {
++      maxSupplyToggle.addEventListener('change', () => {
++        syncMaxSupplyVisibility(maxSupplyToggle.checked);
++        evaluatePermissions({ touched: true });
++      });
++    }
++
++    if (startPausedInput) {
++      startPausedInput.addEventListener('change', () => evaluatePermissions({ touched: true }));
++    }
++    if (allowFrozenInput) {
++      allowFrozenInput.addEventListener('change', () => evaluatePermissions({ touched: true }));
++    }
++
++    syncMaxSupplyVisibility(Boolean(maxSupplyToggle && maxSupplyToggle.checked));
++
++    return {
++      setValues(values = {}) {
++        if (decimalsInput) {
++          const storedDecimals = Number.isInteger(values.decimals) ? values.decimals : '';
++          decimalsInput.value = storedDecimals === '' ? '' : String(storedDecimals);
++        }
++        if (baseSupplyInput) {
++          baseSupplyInput.value = typeof values.baseSupply === 'string' ? values.baseSupply : '';
++        }
++        const useMax = Boolean(values.useMaxSupply);
++        if (maxSupplyToggle) {
++          maxSupplyToggle.checked = useMax;
++        }
++        if (maxSupplyInput) {
++          maxSupplyInput.value = useMax && typeof values.maxSupply === 'string' ? values.maxSupply : '';
++        }
++        syncMaxSupplyVisibility(useMax);
++
++        const history = normalizeKeepsHistory(values.keepsHistory);
++        Object.entries(keepsHistoryInputs).forEach(([key, input]) => {
++          if (input) {
++            input.checked = Boolean(history[key]);
++          }
++        });
++
++        if (startPausedInput) {
++          startPausedInput.checked = Boolean(values.startAsPaused);
++        }
++        if (allowFrozenInput) {
++          allowFrozenInput.checked = Boolean(values.allowTransferToFrozenBalance);
++        }
++      },
++      getValues() {
++        const keepsHistory = {};
++        Object.entries(keepsHistoryInputs).forEach(([key, input]) => {
++          keepsHistory[key] = Boolean(input && input.checked);
++        });
++        return {
++          decimals: decimalsInput ? decimalsInput.value : '',
++          baseSupply: baseSupplyInput ? baseSupplyInput.value.trim() : '',
++          useMaxSupply: Boolean(maxSupplyToggle && maxSupplyToggle.checked),
++          maxSupply: maxSupplyInput ? maxSupplyInput.value.trim() : '',
++          keepsHistory,
++          startAsPaused: Boolean(startPausedInput && startPausedInput.checked),
++          allowTransferToFrozenBalance: Boolean(allowFrozenInput && allowFrozenInput.checked)
++        };
++      }
++    };
++  }
++
++  function createDistributionUI(form) {
++    if (!form) {
++      return null;
++    }
++    const fieldset = form.querySelector('.wizard-fieldset');
++    if (!fieldset) {
++      return null;
++    }
++
++    fieldset.innerHTML = `
++      <legend class="wizard-field__label">Emission schedule</legend>
++      <div class="wizard-field">
++        <label class="wizard-field__label" for="distribution-emission-type">Emission type</label>
++        <select class="wizard-field__input" id="distribution-emission-type" name="distribution-emission-type">
++          <option value="BlockBasedDistribution">Block based</option>
++          <option value="TimeBasedDistribution">Time based</option>
++          <option value="EpochBasedDistribution">Epoch based</option>
++        </select>
++      </div>
++      <div class="wizard-field" data-cadence-field="BlockBasedDistribution">
++        <label class="wizard-field__label" for="distribution-interval-blocks">Blocks per emission</label>
++        <input class="wizard-field__input" id="distribution-interval-blocks" type="number" min="1" step="1" placeholder="10">
++        <p class="wizard-field__hint">Number of blocks between emissions.</p>
++        <label class="wizard-field__label wizard-field__label--secondary" for="distribution-start-block">Start block (optional)</label>
++        <input class="wizard-field__input" id="distribution-start-block" type="number" min="0" step="1" placeholder="0">
++      </div>
++      <div class="wizard-field" data-cadence-field="TimeBasedDistribution">
++        <label class="wizard-field__label" for="distribution-interval-seconds">Seconds per emission</label>
++        <input class="wizard-field__input" id="distribution-interval-seconds" type="number" min="1" step="1" placeholder="60">
++        <p class="wizard-field__hint">Time between emissions.</p>
++        <label class="wizard-field__label wizard-field__label--secondary" for="distribution-start-timestamp">Start timestamp (ISO, optional)</label>
++        <input class="wizard-field__input" id="distribution-start-timestamp" type="text" placeholder="2025-01-01T00:00:00Z">
++      </div>
++      <div class="wizard-field" data-cadence-field="EpochBasedDistribution">
++        <label class="wizard-field__label" for="distribution-epoch">Epoch identifier</label>
++        <input class="wizard-field__input" id="distribution-epoch" type="text" placeholder="monthly">
++        <p class="wizard-field__hint">Name of the epoch cadence (e.g. weekly, monthly).</p>
++      </div>
++      <div class="wizard-field">
++        <label class="wizard-field__label" for="distribution-function-type">Emission function</label>
++        <select class="wizard-field__input" id="distribution-function-type" name="distribution-function-type">
++          <option value="FixedAmount">Fixed amount</option>
++          <option value="Random">Random amount</option>
++          <option value="StepDecreasingAmount">Step decreasing amount</option>
++        </select>
++      </div>
++      <div class="wizard-field-group" data-function-field="FixedAmount">
++        <div class="wizard-field">
++          <label class="wizard-field__label" for="distribution-fixed-amount">Amount per emission</label>
++          <input class="wizard-field__input" id="distribution-fixed-amount" type="text" inputmode="numeric" pattern="\d*" placeholder="100">
++        </div>
++      </div>
++      <div class="wizard-field-group" data-function-field="Random">
++        <div class="wizard-field">
++          <label class="wizard-field__label" for="distribution-random-min">Minimum amount</label>
++          <input class="wizard-field__input" id="distribution-random-min" type="text" inputmode="numeric" pattern="\d*" placeholder="10">
++        </div>
++        <div class="wizard-field">
++          <label class="wizard-field__label" for="distribution-random-max">Maximum amount</label>
++          <input class="wizard-field__input" id="distribution-random-max" type="text" inputmode="numeric" pattern="\d*" placeholder="100">
++        </div>
++      </div>
++      <div class="wizard-field-group" data-function-field="StepDecreasingAmount">
++        <div class="wizard-field">
++          <label class="wizard-field__label" for="distribution-step-count">Step count</label>
++          <input class="wizard-field__input" id="distribution-step-count" type="number" min="1" step="1" placeholder="4">
++        </div>
++        <div class="wizard-field">
++          <label class="wizard-field__label" for="distribution-step-numerator">Decrease numerator</label>
++          <input class="wizard-field__input" id="distribution-step-numerator" type="number" min="0" step="1" placeholder="1">
++        </div>
++        <div class="wizard-field">
++          <label class="wizard-field__label" for="distribution-step-denominator">Decrease denominator</label>
++          <input class="wizard-field__input" id="distribution-step-denominator" type="number" min="1" step="1" placeholder="2">
++        </div>
++        <div class="wizard-field">
++          <label class="wizard-field__label" for="distribution-step-start">Start amount</label>
++          <input class="wizard-field__input" id="distribution-step-start" type="text" inputmode="numeric" pattern="\d*" placeholder="500">
++        </div>
++        <div class="wizard-field">
++          <label class="wizard-field__label" for="distribution-step-trailing">Trailing interval amount</label>
++          <input class="wizard-field__input" id="distribution-step-trailing" type="text" inputmode="numeric" pattern="\d*" placeholder="50">
++        </div>
++        <div class="wizard-field">
++          <label class="wizard-field__label" for="distribution-step-offset">Start offset (optional)</label>
++          <input class="wizard-field__input" id="distribution-step-offset" type="number" min="0" step="1" placeholder="0">
++        </div>
++        <div class="wizard-field">
++          <label class="wizard-field__label" for="distribution-step-max-interval">Max intervals (optional)</label>
++          <input class="wizard-field__input" id="distribution-step-max-interval" type="number" min="1" step="1" placeholder="128">
++        </div>
++        <div class="wizard-field">
++          <label class="wizard-field__label" for="distribution-step-min-value">Minimum value (optional)</label>
++          <input class="wizard-field__input" id="distribution-step-min-value" type="number" min="0" step="1" placeholder="0">
++        </div>
++      </div>
++    `;
++
++    const typeSelect = form.querySelector('#distribution-emission-type');
++    const functionSelect = form.querySelector('#distribution-function-type');
++
++    const cadenceContainers = Array.from(form.querySelectorAll('[data-cadence-field]'));
++    const functionContainers = Array.from(form.querySelectorAll('[data-function-field]'));
++
++    const blockIntervalInput = form.querySelector('#distribution-interval-blocks');
++    const blockStartInput = form.querySelector('#distribution-start-block');
++    const timeIntervalInput = form.querySelector('#distribution-interval-seconds');
++    const timeStartInput = form.querySelector('#distribution-start-timestamp');
++    const epochInput = form.querySelector('#distribution-epoch');
++
++    const fixedAmountInput = form.querySelector('#distribution-fixed-amount');
++    const randomMinInput = form.querySelector('#distribution-random-min');
++    const randomMaxInput = form.querySelector('#distribution-random-max');
++    const stepCountInput = form.querySelector('#distribution-step-count');
++    const stepNumeratorInput = form.querySelector('#distribution-step-numerator');
++    const stepDenominatorInput = form.querySelector('#distribution-step-denominator');
++    const stepStartInput = form.querySelector('#distribution-step-start');
++    const stepTrailingInput = form.querySelector('#distribution-step-trailing');
++    const stepOffsetInput = form.querySelector('#distribution-step-offset');
++    const stepMaxIntervalInput = form.querySelector('#distribution-step-max-interval');
++    const stepMinValueInput = form.querySelector('#distribution-step-min-value');
++
++    function syncCadence() {
++      const active = typeSelect ? typeSelect.value : 'BlockBasedDistribution';
++      cadenceContainers.forEach((container) => {
++        if (!container) return;
++        const target = container.getAttribute('data-cadence-field');
++        container.toggleAttribute('hidden', target !== active);
++      });
++    }
++
++    function syncFunctionFields() {
++      const active = functionSelect ? functionSelect.value : 'FixedAmount';
++      functionContainers.forEach((container) => {
++        if (!container) return;
++        const target = container.getAttribute('data-function-field');
++        container.toggleAttribute('hidden', target !== active);
++      });
++    }
++
++    if (typeSelect) {
++      typeSelect.addEventListener('change', () => {
++        syncCadence();
++        evaluateDistribution({ touched: true });
++      });
++    }
++
++    if (functionSelect) {
++      functionSelect.addEventListener('change', () => {
++        syncFunctionFields();
++        evaluateDistribution({ touched: true });
++      });
++    }
++
++    const watchedInputs = [
++      blockIntervalInput,
++      blockStartInput,
++      timeIntervalInput,
++      timeStartInput,
++      epochInput,
++      fixedAmountInput,
++      randomMinInput,
++      randomMaxInput,
++      stepCountInput,
++      stepNumeratorInput,
++      stepDenominatorInput,
++      stepStartInput,
++      stepTrailingInput,
++      stepOffsetInput,
++      stepMaxIntervalInput,
++      stepMinValueInput
++    ];
++
++    watchedInputs.forEach((input) => {
++      if (!input) return;
++      const eventName = input.tagName === 'SELECT' ? 'change' : 'input';
++      input.addEventListener(eventName, () => evaluateDistribution({ touched: true }));
++    });
++
++    syncCadence();
++    syncFunctionFields();
++
++    return {
++      setValues(values = {}) {
++        if (typeSelect && values.cadence && typeof values.cadence.type === 'string') {
++          typeSelect.value = values.cadence.type;
++        }
++        if (functionSelect && values.emission && typeof values.emission.type === 'string') {
++          functionSelect.value = values.emission.type;
++        }
++
++        if (values.cadence) {
++          if (blockIntervalInput) {
++            blockIntervalInput.value = values.cadence.intervalBlocks || '';
++          }
++          if (blockStartInput) {
++            blockStartInput.value = values.cadence.startBlock || '';
++          }
++          if (timeIntervalInput) {
++            timeIntervalInput.value = values.cadence.intervalSeconds || '';
++          }
++          if (timeStartInput) {
++            timeStartInput.value = values.cadence.startTimestamp || '';
++          }
++          if (epochInput) {
++            epochInput.value = values.cadence.epoch || '';
++          }
++        }
++
++        if (values.emission) {
++          if (fixedAmountInput) {
++            fixedAmountInput.value = values.emission.amount || '';
++          }
++          if (randomMinInput) {
++            randomMinInput.value = values.emission.min || '';
++          }
++          if (randomMaxInput) {
++            randomMaxInput.value = values.emission.max || '';
++          }
++          if (stepCountInput) {
++            stepCountInput.value = values.emission.stepCount || '';
++          }
++          if (stepNumeratorInput) {
++            stepNumeratorInput.value = values.emission.decreasePerIntervalNumerator || '';
++          }
++          if (stepDenominatorInput) {
++            stepDenominatorInput.value = values.emission.decreasePerIntervalDenominator || '';
++          }
++          if (stepStartInput) {
++            stepStartInput.value = values.emission.distributionStartAmount || '';
++          }
++          if (stepTrailingInput) {
++            stepTrailingInput.value = values.emission.trailingDistributionIntervalAmount || '';
++          }
++          if (stepOffsetInput) {
++            stepOffsetInput.value = values.emission.startDecreasingOffset || '';
++          }
++          if (stepMaxIntervalInput) {
++            stepMaxIntervalInput.value = values.emission.maxIntervalCount || '';
++          }
++          if (stepMinValueInput) {
++            stepMinValueInput.value = values.emission.minValue || '';
++          }
++        }
++
++        syncCadence();
++        syncFunctionFields();
++      },
++      getValues() {
++        return {
++          cadence: {
++            type: typeSelect ? typeSelect.value : 'BlockBasedDistribution',
++            intervalBlocks: blockIntervalInput ? blockIntervalInput.value.trim() : '',
++            startBlock: blockStartInput ? blockStartInput.value.trim() : '',
++            intervalSeconds: timeIntervalInput ? timeIntervalInput.value.trim() : '',
++            startTimestamp: timeStartInput ? timeStartInput.value.trim() : '',
++            epoch: epochInput ? epochInput.value.trim() : ''
++          },
++          emission: {
++            type: functionSelect ? functionSelect.value : 'FixedAmount',
++            amount: fixedAmountInput ? fixedAmountInput.value.trim() : '',
++            min: randomMinInput ? randomMinInput.value.trim() : '',
++            max: randomMaxInput ? randomMaxInput.value.trim() : '',
++            stepCount: stepCountInput ? stepCountInput.value.trim() : '',
++            decreasePerIntervalNumerator: stepNumeratorInput ? stepNumeratorInput.value.trim() : '',
++            decreasePerIntervalDenominator: stepDenominatorInput ? stepDenominatorInput.value.trim() : '',
++            distributionStartAmount: stepStartInput ? stepStartInput.value.trim() : '',
++            trailingDistributionIntervalAmount: stepTrailingInput ? stepTrailingInput.value.trim() : '',
++            startDecreasingOffset: stepOffsetInput ? stepOffsetInput.value.trim() : '',
++            maxIntervalCount: stepMaxIntervalInput ? stepMaxIntervalInput.value.trim() : '',
++            minValue: stepMinValueInput ? stepMinValueInput.value.trim() : ''
++          }
++        };
++      }
++    };
++  }
++
++  function createAdvancedUI(form) {
++    if (!form) {
++      return null;
++    }
++
++    const existingField = form.querySelector('.wizard-field');
++    if (existingField) {
++      existingField.remove();
++    }
++
++    const container = document.createElement('div');
++    container.className = 'advanced-fields';
++    container.innerHTML = `
++      <div class="wizard-field">
++        <label class="wizard-field__label" for="advanced-trade-mode">Marketplace mode</label>
++        <select class="wizard-field__input" id="advanced-trade-mode" name="advanced-trade-mode">
++          <option value="permissionless">Permissionless</option>
++          <option value="approvalRequired">Approval required</option>
++          <option value="closed">Not tradeable</option>
++        </select>
++      </div>
++      <fieldset class="wizard-fieldset wizard-fieldset--nested" id="advanced-change-control">
++        <legend class="wizard-field__label">Change-control toggles</legend>
++        <div class="wizard-field wizard-field--checkbox">
++          <label class="wizard-checkbox" for="advanced-ctrl-freeze">
++            <input class="wizard-checkbox__input" id="advanced-ctrl-freeze" type="checkbox" checked>
++            <span class="wizard-checkbox__label">Allow freezing</span>
++          </label>
++        </div>
++        <div class="wizard-field wizard-field--checkbox">
++          <label class="wizard-checkbox" for="advanced-ctrl-unfreeze">
++            <input class="wizard-checkbox__input" id="advanced-ctrl-unfreeze" type="checkbox" checked>
++            <span class="wizard-checkbox__label">Allow unfreezing</span>
++          </label>
++        </div>
++        <div class="wizard-field wizard-field--checkbox">
++          <label class="wizard-checkbox" for="advanced-ctrl-destroy">
++            <input class="wizard-checkbox__input" id="advanced-ctrl-destroy" type="checkbox">
++            <span class="wizard-checkbox__label">Allow destroying frozen balances</span>
++          </label>
++        </div>
++        <div class="wizard-field wizard-field--checkbox">
++          <label class="wizard-checkbox" for="advanced-ctrl-emergency">
++            <input class="wizard-checkbox__input" id="advanced-ctrl-emergency" type="checkbox">
++            <span class="wizard-checkbox__label">Allow emergency actions</span>
++          </label>
++        </div>
++        <div class="wizard-field wizard-field--checkbox">
++          <label class="wizard-checkbox" for="advanced-ctrl-admin">
++            <input class="wizard-checkbox__input" id="advanced-ctrl-admin" type="checkbox" checked>
++            <span class="wizard-checkbox__label">Admin overrides enabled</span>
++          </label>
++        </div>
++      </fieldset>
++    `;
++
++    const referenceNode = advancedMessage ? advancedMessage : form.querySelector('.wizard-field__message');
++    form.insertBefore(container, referenceNode || form.lastElementChild);
++
++    const tradeModeSelect = form.querySelector('#advanced-trade-mode');
++    const changeControlInputs = {
++      freeze: form.querySelector('#advanced-ctrl-freeze'),
++      unfreeze: form.querySelector('#advanced-ctrl-unfreeze'),
++      destroyFrozen: form.querySelector('#advanced-ctrl-destroy'),
++      emergency: form.querySelector('#advanced-ctrl-emergency'),
++      admin: form.querySelector('#advanced-ctrl-admin')
++    };
++
++    if (tradeModeSelect) {
++      tradeModeSelect.addEventListener('change', () => evaluateAdvanced({ touched: true }));
++    }
++
++    Object.values(changeControlInputs).forEach((input) => {
++      if (!input) return;
++      input.addEventListener('change', () => evaluateAdvanced({ touched: true }));
++    });
++
++    return {
++      setValues(values = {}) {
++        if (tradeModeSelect && typeof values.tradeMode === 'string') {
++          tradeModeSelect.value = values.tradeMode;
++        }
++        const normalized = normalizeChangeControl(values.changeControl);
++        Object.entries(changeControlInputs).forEach(([key, input]) => {
++          if (input) {
++            input.checked = Boolean(normalized[key]);
++          }
++        });
++      },
++      getValues() {
++        const changeControl = {};
++        Object.entries(changeControlInputs).forEach(([key, input]) => {
++          changeControl[key] = Boolean(input && input.checked);
++        });
++        return {
++          tradeMode: tradeModeSelect ? tradeModeSelect.value : 'permissionless',
++          changeControl
++        };
++      }
++    };
++  }
++
++  function normalizeTokenAmount(value) {
++    if (value === null || value === undefined) {
++      return null;
++    }
++    const normalized = String(value).trim();
++    if (!normalized) {
++      return null;
++    }
++    if (!/^\d+$/.test(normalized)) {
++      return null;
++    }
++    const stripped = normalized.replace(/^0+(?=\d)/, '');
++    return stripped.length ? stripped : '0';
++  }
++
++  function normalizeKeepsHistory(input) {
++    const defaults = { ...DEFAULT_KEEP_HISTORY };
++    if (!input || typeof input !== 'object') {
++      return defaults;
++    }
++    const result = {};
++    Object.keys(defaults).forEach((key) => {
++      result[key] = Boolean(input[key]);
++    });
++    return result;
++  }
++
++  function normalizeChangeControl(input) {
++    const defaults = { ...DEFAULT_CHANGE_CONTROL_FLAGS };
++    if (!input || typeof input !== 'object') {
++      return defaults;
++    }
++    const result = {};
++    Object.keys(defaults).forEach((key) => {
++      result[key] = key in input ? Boolean(input[key]) : defaults[key];
++    });
++    return result;
++  }
++
++  function cloneDistributionValues(values = {}) {
++    const cadence = values.cadence && typeof values.cadence === 'object' ? values.cadence : {};
++    const emission = values.emission && typeof values.emission === 'object' ? values.emission : {};
++    return {
++      cadence: {
++        type: typeof cadence.type === 'string' ? cadence.type : 'BlockBasedDistribution',
++        intervalBlocks: typeof cadence.intervalBlocks === 'string' ? cadence.intervalBlocks : '',
++        startBlock: typeof cadence.startBlock === 'string' ? cadence.startBlock : '',
++        intervalSeconds: typeof cadence.intervalSeconds === 'string' ? cadence.intervalSeconds : '',
++        startTimestamp: typeof cadence.startTimestamp === 'string' ? cadence.startTimestamp : '',
++        epoch: typeof cadence.epoch === 'string' ? cadence.epoch : ''
++      },
++      emission: {
++        type: typeof emission.type === 'string' ? emission.type : 'FixedAmount',
++        amount: typeof emission.amount === 'string' ? emission.amount : '',
++        min: typeof emission.min === 'string' ? emission.min : '',
++        max: typeof emission.max === 'string' ? emission.max : '',
++        stepCount: typeof emission.stepCount === 'string' ? emission.stepCount : '',
++        decreasePerIntervalNumerator: typeof emission.decreasePerIntervalNumerator === 'string' ? emission.decreasePerIntervalNumerator : '',
++        decreasePerIntervalDenominator: typeof emission.decreasePerIntervalDenominator === 'string' ? emission.decreasePerIntervalDenominator : '',
++        distributionStartAmount: typeof emission.distributionStartAmount === 'string' ? emission.distributionStartAmount : '',
++        trailingDistributionIntervalAmount: typeof emission.trailingDistributionIntervalAmount === 'string' ? emission.trailingDistributionIntervalAmount : '',
++        startDecreasingOffset: typeof emission.startDecreasingOffset === 'string' ? emission.startDecreasingOffset : '',
++        maxIntervalCount: typeof emission.maxIntervalCount === 'string' ? emission.maxIntervalCount : '',
++        minValue: typeof emission.minValue === 'string' ? emission.minValue : ''
++      }
++    };
++  }
++
++  function parsePositiveInt(value) {
++    if (value === '' || value === null || value === undefined) {
++      return null;
++    }
++    const number = Number.parseInt(value, 10);
++    if (!Number.isInteger(number) || number <= 0) {
++      return null;
++    }
++    return number;
++  }
++
++  function parseNonNegativeInt(value) {
++    if (value === '' || value === null || value === undefined) {
++      return null;
++    }
++    const number = Number.parseInt(value, 10);
++    if (!Number.isInteger(number) || number < 0) {
++      return null;
++    }
++    return number;
++  }
++
++  function validateDistributionValues(values) {
++    if (!values || typeof values !== 'object') {
++      return { valid: false, message: 'Configure distribution settings.' };
++    }
++
++    const cadenceType = values.cadence && values.cadence.type;
++    const allowedCadence = ['BlockBasedDistribution', 'TimeBasedDistribution', 'EpochBasedDistribution'];
++    if (!allowedCadence.includes(cadenceType)) {
++      return { valid: false, message: 'Select an emission cadence.' };
++    }
++
++    if (cadenceType === 'BlockBasedDistribution') {
++      if (parsePositiveInt(values.cadence.intervalBlocks) === null) {
++        return { valid: false, message: 'Enter blocks per emission.' };
++      }
++      if (values.cadence.startBlock && parseNonNegativeInt(values.cadence.startBlock) === null) {
++        return { valid: false, message: 'Start block must be zero or a positive integer.' };
++      }
++    }
++    if (cadenceType === 'TimeBasedDistribution') {
++      if (parsePositiveInt(values.cadence.intervalSeconds) === null) {
++        return { valid: false, message: 'Enter seconds per emission.' };
++      }
++    }
++    if (cadenceType === 'EpochBasedDistribution') {
++      if (!values.cadence.epoch) {
++        return { valid: false, message: 'Provide an epoch identifier.' };
++      }
++    }
++
++    const functionType = values.emission && values.emission.type;
++    const allowedFunction = ['FixedAmount', 'Random', 'StepDecreasingAmount'];
++    if (!allowedFunction.includes(functionType)) {
++      return { valid: false, message: 'Select an emission function.' };
++    }
++
++    if (functionType === 'FixedAmount') {
++      if (normalizeTokenAmount(values.emission.amount) === null) {
++        return { valid: false, message: 'Enter an emission amount.' };
++      }
++    }
++
++    if (functionType === 'Random') {
++      const min = normalizeTokenAmount(values.emission.min);
++      const max = normalizeTokenAmount(values.emission.max);
++      if (min === null || max === null) {
++        return { valid: false, message: 'Enter minimum and maximum emission amounts.' };
++      }
++      try {
++        if (BigInt(min) > BigInt(max)) {
++          return { valid: false, message: 'Random min must be less than or equal to max.' };
++        }
++      } catch (error) {
++        return { valid: false, message: 'Random bounds must be numeric.' };
++      }
++    }
++
++    if (functionType === 'StepDecreasingAmount') {
++      if (parsePositiveInt(values.emission.stepCount) === null) {
++        return { valid: false, message: 'Enter a step count greater than zero.' };
++      }
++      if (parseNonNegativeInt(values.emission.decreasePerIntervalNumerator) === null) {
++        return { valid: false, message: 'Enter a decrease numerator.' };
++      }
++      if (parsePositiveInt(values.emission.decreasePerIntervalDenominator) === null) {
++        return { valid: false, message: 'Enter a decrease denominator greater than zero.' };
++      }
++      if (normalizeTokenAmount(values.emission.distributionStartAmount) === null) {
++        return { valid: false, message: 'Enter a starting distribution amount.' };
++      }
++      if (normalizeTokenAmount(values.emission.trailingDistributionIntervalAmount) === null) {
++        return { valid: false, message: 'Enter a trailing interval amount.' };
++      }
++      if (values.emission.startDecreasingOffset && parseNonNegativeInt(values.emission.startDecreasingOffset) === null) {
++        return { valid: false, message: 'Start offset must be zero or a positive integer.' };
++      }
++      if (values.emission.maxIntervalCount && parsePositiveInt(values.emission.maxIntervalCount) === null) {
++        return { valid: false, message: 'Max intervals must be greater than zero.' };
++      }
++      if (values.emission.minValue && parseNonNegativeInt(values.emission.minValue) === null) {
++        return { valid: false, message: 'Minimum value must be zero or positive.' };
++      }
++    }
++
++    return { valid: true, message: '' };
++  }
++
++  function buildPermissionsValidationPayload() {
++    const permissions = wizardState.form.permissions || {};
++    const baseSupply = normalizeTokenAmount(permissions.baseSupply);
++    if (baseSupply === null) {
++      return null;
++    }
++    const payload = { baseSupply };
++    if (permissions.useMaxSupply) {
++      const maxSupply = normalizeTokenAmount(permissions.maxSupply);
++      if (maxSupply === null) {
++        return null;
++      }
++      payload.maxSupply = maxSupply;
++    }
++    return payload;
++  }
++
++  function buildDistributionValidationPayload() {
++    const distributionRules = buildDistributionRulesForConfiguration();
++    if (!distributionRules) {
++      return null;
++    }
++    return { distributionRules };
++  }
++
++  function buildDistributionRulesForConfiguration() {
++    const distribution = wizardState.form.distribution;
++    if (!distribution) {
++      return null;
++    }
++    const cadence = buildCadencePayload(distribution.cadence);
++    const emission = buildEmissionPayload(distribution.emission);
++    if (!cadence || !emission) {
++      return null;
++    }
++    return {
++      perpetual: [
++        {
++          id: 'primary',
++          recipient: { type: 'EvonodesByParticipation' },
++          cadence,
++          emission
++        }
++      ],
++      preProgrammed: []
++    };
++  }
++
++  function buildCadencePayload(cadence) {
++    if (!cadence || typeof cadence !== 'object') {
++      return null;
++    }
++    switch (cadence.type) {
++      case 'BlockBasedDistribution': {
++        const intervalBlocks = parsePositiveInt(cadence.intervalBlocks);
++        if (intervalBlocks === null) {
++          return null;
++        }
++        const payload = { type: 'BlockBasedDistribution', intervalBlocks };
++        const startBlock = parseNonNegativeInt(cadence.startBlock);
++        if (startBlock !== null) {
++          payload.startBlock = startBlock;
++        }
++        return payload;
++      }
++      case 'TimeBasedDistribution': {
++        const intervalSeconds = parsePositiveInt(cadence.intervalSeconds);
++        if (intervalSeconds === null) {
++          return null;
++        }
++        const payload = { type: 'TimeBasedDistribution', intervalSeconds };
++        if (cadence.startTimestamp) {
++          payload.startTimestamp = cadence.startTimestamp;
++        }
++        return payload;
++      }
++      case 'EpochBasedDistribution':
++        if (!cadence.epoch) {
++          return null;
++        }
++        return { type: 'EpochBasedDistribution', epoch: cadence.epoch };
++      default:
++        return null;
++    }
++  }
++
++  function buildEmissionPayload(emission) {
++    if (!emission || typeof emission !== 'object') {
++      return null;
++    }
++    switch (emission.type) {
++      case 'FixedAmount': {
++        const amount = normalizeTokenAmount(emission.amount);
++        if (amount === null) {
++          return null;
++        }
++        return { type: 'FixedAmount', amount };
++      }
++      case 'Random': {
++        const min = normalizeTokenAmount(emission.min);
++        const max = normalizeTokenAmount(emission.max);
++        if (min === null || max === null) {
++          return null;
++        }
++        try {
++          if (BigInt(min) > BigInt(max)) {
++            return null;
++          }
++        } catch (error) {
++          return null;
++        }
++        return { type: 'Random', min, max };
++      }
++      case 'StepDecreasingAmount': {
++        const stepCount = parsePositiveInt(emission.stepCount);
++        const numerator = parseNonNegativeInt(emission.decreasePerIntervalNumerator);
++        const denominator = parsePositiveInt(emission.decreasePerIntervalDenominator);
++        const distributionStartAmount = normalizeTokenAmount(emission.distributionStartAmount);
++        const trailingAmount = normalizeTokenAmount(emission.trailingDistributionIntervalAmount);
++        if (stepCount === null || numerator === null || denominator === null || distributionStartAmount === null || trailingAmount === null) {
++          return null;
++        }
++        const payload = {
++          type: 'StepDecreasingAmount',
++          stepCount,
++          decreasePerIntervalNumerator: numerator,
++          decreasePerIntervalDenominator: denominator,
++          distributionStartAmount,
++          trailingDistributionIntervalAmount: trailingAmount
++        };
++        const offset = parseNonNegativeInt(emission.startDecreasingOffset);
++        if (offset !== null) {
++          payload.startDecreasingOffset = offset;
++        }
++        const maxIntervalCount = parsePositiveInt(emission.maxIntervalCount);
++        if (maxIntervalCount !== null) {
++          payload.maxIntervalCount = maxIntervalCount;
++        }
++        const minValue = parseNonNegativeInt(emission.minValue);
++        if (minValue !== null) {
++          payload.minValue = minValue;
++        }
++        return payload;
++      }
++      default:
++        return null;
++    }
++  }
++
++  function deriveTokenDisplayName(name) {
++    const trimmed = (name || '').trim();
++    return trimmed || 'Token';
++  }
++
++  function deriveTokenSymbol(name) {
++    const upper = (name || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
++    if (upper.length >= 3) {
++      return upper.slice(0, 6);
++    }
++    if (upper.length > 0) {
++      return (upper + 'XXX').slice(0, 3);
++    }
++    return 'TKN';
++  }
++
++  function buildMarketplaceRules(tradeMode) {
++    const normalized = ['permissionless', 'approvalRequired', 'closed'].includes(tradeMode)
++      ? tradeMode
++      : 'permissionless';
++    return {
++      tradeMode: normalized,
++      allowSecondaryMarkets: normalized !== 'closed',
++      allowAtomicSwaps: normalized === 'permissionless'
++    };
++  }
++
++  function createChangeRule(isEnabled) {
++    const primaryActor = { type: 'identity', id: 'wizard-admin' };
++    const secondaryActor = { type: 'group', id: 'governance-council' };
++    if (isEnabled) {
++      return {
++        requiredApprovals: 1,
++        actors: [primaryActor]
++      };
++    }
++    return {
++      requiredApprovals: 2,
++      actors: [primaryActor, secondaryActor]
++    };
++  }
++
++  function buildAdvancedConfiguration() {
++    const permissions = wizardState.form.permissions || {};
++    const advanced = wizardState.form.advanced || {};
++    const distributionRules = buildDistributionRulesForConfiguration();
++    const baseSupply = normalizeTokenAmount(permissions.baseSupply);
++    if (!distributionRules || baseSupply === null) {
++      return null;
++    }
++    let maxSupply = null;
++    if (permissions.useMaxSupply) {
++      maxSupply = normalizeTokenAmount(permissions.maxSupply);
++      if (maxSupply === null) {
++        return null;
++      }
++    }
++
++    const decimals = Number.isInteger(permissions.decimals) ? permissions.decimals : 2;
++    const keepsHistory = normalizeKeepsHistory(permissions.keepsHistory);
++    const changeControl = normalizeChangeControl(advanced.changeControl);
++    const tradeMode = typeof advanced.tradeMode === 'string' ? advanced.tradeMode : 'permissionless';
++
++    const adminRule = createChangeRule(changeControl.admin);
++    const freezeRule = createChangeRule(changeControl.freeze);
++    const unfreezeRule = createChangeRule(changeControl.unfreeze);
++    const destroyRule = createChangeRule(changeControl.destroyFrozen);
++    const emergencyRule = createChangeRule(changeControl.emergency);
++
++    return {
++      conventions: {
++        tokenDisplayName: deriveTokenDisplayName(wizardState.form.tokenName),
++        tokenSymbol: deriveTokenSymbol(wizardState.form.tokenName),
++        decimals,
++        localizations: []
++      },
++      conventionsChangeRules: adminRule,
++      baseSupply,
++      ...(maxSupply ? { maxSupply } : {}),
++      keepsHistory,
++      startAsPaused: Boolean(permissions.startAsPaused),
++      allowTransferToFrozenBalance: Boolean(permissions.allowTransferToFrozenBalance),
++      maxSupplyChangeRules: adminRule,
++      distributionRules,
++      marketplaceRules: buildMarketplaceRules(tradeMode),
++      manualMintingRules: adminRule,
++      manualBurningRules: adminRule,
++      freezeRules: freezeRule,
++      unfreezeRules: unfreezeRule,
++      destroyFrozenFundsRules: destroyRule,
++      emergencyActionRules: emergencyRule,
++      mainControlGroup: {
++        contractId: 'control-group-primary',
++        position: changeControl.admin ? 'primary' : 'observer'
++      },
++      mainControlGroupCanBeModified: {
++        allowAnyone: !changeControl.admin,
++        actors: [{ type: 'identity', id: 'wizard-admin' }]
++      },
++      description: 'Configuration compiled via wizard.'
++    };
++  }
++
++  function cancelPendingValidation(stepId) {
++    if (validationTimers[stepId]) {
++      clearTimeout(validationTimers[stepId]);
++      delete validationTimers[stepId];
++    }
++    delete validationFingerprints[stepId];
++  }
+@@
+-  function scheduleServerValidation(stepId, payloadFactory) {
+-    if (typeof fetch !== 'function') {
+-      return;
+-    }
+-
+-    if (validationTimers[stepId]) {
+-      clearTimeout(validationTimers[stepId]);
+-    }
+-
+-    validationTimers[stepId] = setTimeout(() => {
+-      const payload = payloadFactory();
+-      if (!payload) {
+-        delete validationTimers[stepId];
+-        delete lastValidationPayload[stepId];
+-        return;
+-      }
+-      lastValidationPayload[stepId] = payload;
+-      sendServerValidation(stepId, payload);
+-      delete validationTimers[stepId];
+-    }, 250);
+-  }
+-
+-  async function sendServerValidation(stepId, payload) {
+-    try {
+-      const response = await fetch('/api/validate', {
+-        method: 'POST',
+-        headers: {
+-          'Content-Type': 'application/json'
+-        },
+-        body: JSON.stringify({ stepId, data: payload })
+-      });
+-
+-      if (!response.ok) {
+-        return;
+-      }
+-
+-      const result = await response.json();
+-      if (!result || result.stepId !== stepId) {
+-        delete validationTimers[stepId];
+-        return;
+-      }
+-
+-      delete validationTimers[stepId];
+-      applyServerValidation(stepId, result);
+-    } catch (error) {
+-      delete validationTimers[stepId];
+-      delete lastValidationPayload[stepId];
+-      console.debug('Validation request failed', error);
+-    }
+-  }
+-
+-  function applyServerValidation(stepId, result) {
+-    const validity = result.validity === 'valid' ? 'valid' : result.validity === 'invalid' ? 'invalid' : null;
+-    if (!validity) {
+-      return;
+-    }
+-
+-    if (stepId === 'naming') {
+-      const latest = lastValidationPayload[stepId] && lastValidationPayload[stepId].tokenName;
+-      const current = (wizardState.form.tokenName || '').trim();
+-      if (typeof latest === 'string' && latest !== current) {
+-        return;
+-      }
+-    }
+-
+-    updateStepState(stepId, { validity, touched: true });
+-
+-    const reason = Array.isArray(result.reasons) && result.reasons.length ? result.reasons[0] : '';
+-
+-    switch (stepId) {
+-      case 'naming':
+-        if (validity === 'valid') {
+-          tokenNameMessage.textContent = '';
+-          namingNextButton.disabled = false;
+-        } else {
+-          tokenNameMessage.textContent = reason || 'Please enter a token name (2–64 characters).';
+-          namingNextButton.disabled = true;
+-        }
+-        break;
+-      default:
+-        break;
+-    }
+-
+-    delete lastValidationPayload[stepId];
+-    persistState();
+-  }
++  function scheduleServerValidation(stepId, payloadFactory) {
++    if (typeof fetch !== 'function') {
++      return;
++    }
++
++    if (validationTimers[stepId]) {
++      clearTimeout(validationTimers[stepId]);
++    }
++
++    validationTimers[stepId] = setTimeout(() => {
++      const payload = payloadFactory();
++      if (!payload) {
++        cancelPendingValidation(stepId);
++        return;
++      }
++
++      const fingerprint = JSON.stringify(payload);
++      validationFingerprints[stepId] = fingerprint;
++      sendServerValidation(stepId, payload, fingerprint);
++      delete validationTimers[stepId];
++    }, 250);
++  }
++
++  async function sendServerValidation(stepId, payload, fingerprint) {
++    try {
++      const response = await fetch('/api/validate', {
++        method: 'POST',
++        headers: {
++          'Content-Type': 'application/json'
++        },
++        body: JSON.stringify({ stepId, payload })
++      });
++
++      if (validationFingerprints[stepId] !== fingerprint) {
++        return;
++      }
++
++      if (response.status === 400) {
++        updateStepState(stepId, { validity: 'invalid', touched: true });
++        applyServerValidation(stepId, { stepId, validity: 'invalid', reasons: [] });
++        delete validationFingerprints[stepId];
++        return;
++      }
++
++      if (!response.ok) {
++        delete validationFingerprints[stepId];
++        return;
++      }
++
++      const result = await response.json();
++      if (!result || result.stepId !== stepId) {
++        delete validationFingerprints[stepId];
++        return;
++      }
++
++      delete validationFingerprints[stepId];
++      applyServerValidation(stepId, result);
++    } catch (error) {
++      delete validationFingerprints[stepId];
++      console.debug('Validation request failed', error);
++    }
++  }
++
++  function applyServerValidation(stepId, result) {
++    const validity = result.validity === 'valid' ? 'valid' : result.validity === 'invalid' ? 'invalid' : null;
++    if (!validity) {
++      return;
++    }
++
++    updateStepState(stepId, { validity, touched: true });
++
++    const reason = Array.isArray(result.reasons) && result.reasons.length ? result.reasons[0] : '';
++
++    switch (stepId) {
++      case 'naming':
++        if (validity === 'valid') {
++          tokenNameMessage.textContent = '';
++          namingNextButton.disabled = false;
++        } else {
++          tokenNameMessage.textContent = reason || 'Please enter a token name (2–64 characters).';
++          namingNextButton.disabled = true;
++        }
++        break;
++      case 'permissions':
++        if (validity === 'valid') {
++          permissionsMessage.textContent = '';
++          permissionsNextButton.disabled = false;
++        } else {
++          permissionsMessage.textContent = reason || 'Review the supply configuration.';
++          permissionsNextButton.disabled = true;
++        }
++        break;
++      case 'distribution':
++        if (validity === 'valid') {
++          distributionMessage.textContent = '';
++          distributionNextButton.disabled = false;
++        } else {
++          distributionMessage.textContent = reason || 'Distribution settings are invalid.';
++          distributionNextButton.disabled = true;
++        }
++        break;
++      case 'advanced':
++        if (validity === 'valid') {
++          advancedMessage.textContent = '';
++          advancedNextButton.disabled = false;
++        } else {
++          advancedMessage.textContent = reason || 'Advanced configuration is invalid.';
++          advancedNextButton.disabled = true;
++        }
++        break;
++      default:
++        break;
++    }
++
++    persistState();
++  }
+@@
+   function loadState() {
+     const fallback = createDefaultWizardState();
+     try {
+       const stored = localStorage.getItem(STATE_STORAGE_KEY);
+       if (!stored) {
+         return fallback;
+       }
+       const parsed = JSON.parse(stored);
+       const state = createDefaultWizardState();
+       let storedFurthestIndex = null;
+       if (parsed && typeof parsed === 'object') {
+         if (typeof parsed.active === 'string' && STEP_SEQUENCE.includes(parsed.active)) {
+           state.active = parsed.active;
+         }
+         if (typeof parsed.furthestValidIndex === 'number') {
+           storedFurthestIndex = clampFurthestIndex(parsed.furthestValidIndex);
+         }
+         STEP_SEQUENCE.forEach((stepId) => {
+           const persisted = parsed.steps && parsed.steps[stepId];
+           const legacyStatus = parsed.stepStatus && parsed.stepStatus[stepId];
+           const stepState = state.steps[stepId];
+           if (persisted && typeof persisted === 'object') {
+             if (persisted.validity === 'valid' || persisted.validity === 'invalid' || persisted.validity === 'unknown') {
+               stepState.validity = persisted.validity;
+             }
+             if (typeof persisted.touched === 'boolean') {
+               stepState.touched = persisted.touched;
+             }
+           } else if (legacyStatus === 'valid' || legacyStatus === 'invalid') {
+             stepState.validity = legacyStatus;
+             stepState.touched = true;
+           }
+         });
+-        const form = parsed.form && typeof parsed.form === 'object' ? parsed.form : parsed;
+-        if (form) {
+-          if (typeof form.tokenName === 'string') {
+-            state.form.tokenName = form.tokenName;
+-          }
+-          if (form.permissions && typeof form.permissions.scope === 'string') {
+-            state.form.permissions.scope = form.permissions.scope;
+-          } else if (typeof parsed.permissionsScope === 'string') {
+-            state.form.permissions.scope = parsed.permissionsScope;
+-          }
+-          if (form.distribution && typeof form.distribution.type === 'string') {
+-            state.form.distribution.type = form.distribution.type;
+-          } else if (typeof parsed.distributionType === 'string') {
+-            state.form.distribution.type = parsed.distributionType;
+-          }
+-          if (form.advanced && typeof form.advanced.confirmed === 'boolean') {
+-            state.form.advanced.confirmed = form.advanced.confirmed;
+-          } else if (typeof parsed.advancedConfirmed === 'boolean') {
+-            state.form.advanced.confirmed = parsed.advancedConfirmed;
+-          }
+-          if (form.registration && typeof form.registration === 'object') {
+-            if (typeof form.registration.method === 'string') {
+-              state.form.registration.method = form.registration.method;
+-            }
+-            const preflight = form.registration.preflight;
+-            if (preflight && typeof preflight === 'object') {
+-              if (preflight.mobile && typeof preflight.mobile.qrPrepared === 'boolean') {
+-                state.form.registration.preflight.mobile.qrPrepared = preflight.mobile.qrPrepared;
+-              }
+-              if (preflight.det && typeof preflight.det.jsonPreviewed === 'boolean') {
+-                state.form.registration.preflight.det.jsonPreviewed = preflight.det.jsonPreviewed;
+-              }
+-              if (preflight.self && typeof preflight.self.warningAcknowledged === 'boolean') {
+-                state.form.registration.preflight.self.warningAcknowledged = preflight.self.warningAcknowledged;
+-              }
+-            }
+-          } else if (typeof parsed.registrationMethod === 'string') {
+-            state.form.registration.method = parsed.registrationMethod;
+-          }
+-        }
++        const form = parsed.form && typeof parsed.form === 'object' ? parsed.form : {};
++
++        if (typeof form.tokenName === 'string') {
++          state.form.tokenName = form.tokenName;
++        }
++
++        if (form.permissions && typeof form.permissions === 'object') {
++          const permissions = form.permissions;
++          if (Number.isInteger(permissions.decimals)) {
++            state.form.permissions.decimals = permissions.decimals;
++          }
++          if (typeof permissions.baseSupply === 'string') {
++            state.form.permissions.baseSupply = permissions.baseSupply;
++          }
++          state.form.permissions.useMaxSupply = Boolean(permissions.useMaxSupply);
++          if (typeof permissions.maxSupply === 'string') {
++            state.form.permissions.maxSupply = permissions.maxSupply;
++          }
++          state.form.permissions.keepsHistory = normalizeKeepsHistory(permissions.keepsHistory);
++          state.form.permissions.startAsPaused = Boolean(permissions.startAsPaused);
++          state.form.permissions.allowTransferToFrozenBalance = Boolean(permissions.allowTransferToFrozenBalance);
++        }
++
++        if (form.distribution && typeof form.distribution === 'object' &&
++          (form.distribution.cadence || form.distribution.emission)) {
++          state.form.distribution = cloneDistributionValues(form.distribution);
++        }
++
++        if (form.advanced && typeof form.advanced === 'object') {
++          if (typeof form.advanced.tradeMode === 'string') {
++            state.form.advanced.tradeMode = form.advanced.tradeMode;
++          }
++          state.form.advanced.changeControl = normalizeChangeControl(form.advanced.changeControl);
++        }
++
++        if (form.registration && typeof form.registration === 'object') {
++          if (typeof form.registration.method === 'string') {
++            state.form.registration.method = form.registration.method;
++          }
++          const preflight = form.registration.preflight;
++          if (preflight && typeof preflight === 'object') {
++            state.form.registration.preflight = {
++              mobile: {
++                qrPrepared: Boolean(preflight.mobile && preflight.mobile.qrPrepared)
++              },
++              det: {
++                jsonPreviewed: Boolean(preflight.det && preflight.det.jsonPreviewed)
++              },
++              self: {
++                warningAcknowledged: Boolean(preflight.self && preflight.self.warningAcknowledged)
++              }
++            };
++          }
++        } else if (typeof parsed.registrationMethod === 'string') {
++          state.form.registration.method = parsed.registrationMethod;
++        }
+       }
+       const computedFurthest = computeFurthestValidIndexFromSteps(state.steps);
+       state.furthestValidIndex = storedFurthestIndex === null
+         ? computedFurthest
+@@
+   function persistState() {
+     try {
+       const snapshot = {
+         active: wizardState.active,
+         furthestValidIndex: wizardState.furthestValidIndex,
+         steps: STEP_SEQUENCE.reduce((accumulator, stepId) => {
+           const step = wizardState.steps[stepId];
+           accumulator[stepId] = {
+             id: stepId,
+             validity: step.validity,
+             touched: step.touched
+           };
+           return accumulator;
+         }, {}),
+         form: {
+-          tokenName: wizardState.form.tokenName,
+-          permissions: { scope: wizardState.form.permissions.scope },
+-          distribution: { type: wizardState.form.distribution.type },
+-          advanced: { confirmed: wizardState.form.advanced.confirmed },
+-          registration: {
+-            method: wizardState.form.registration.method,
+-            preflight: wizardState.form.registration.preflight
+-          }
++          tokenName: wizardState.form.tokenName,
++          permissions: {
++            decimals: wizardState.form.permissions.decimals,
++            baseSupply: wizardState.form.permissions.baseSupply,
++            useMaxSupply: wizardState.form.permissions.useMaxSupply,
++            maxSupply: wizardState.form.permissions.maxSupply,
++            keepsHistory: normalizeKeepsHistory(wizardState.form.permissions.keepsHistory),
++            startAsPaused: Boolean(wizardState.form.permissions.startAsPaused),
++            allowTransferToFrozenBalance: Boolean(wizardState.form.permissions.allowTransferToFrozenBalance)
++          },
++          distribution: cloneDistributionValues(wizardState.form.distribution),
++          advanced: {
++            tradeMode: wizardState.form.advanced.tradeMode,
++            changeControl: normalizeChangeControl(wizardState.form.advanced.changeControl)
++          },
++          registration: {
++            method: wizardState.form.registration.method,
++            preflight: {
++              mobile: { qrPrepared: Boolean(wizardState.form.registration.preflight.mobile.qrPrepared) },
++              det: { jsonPreviewed: Boolean(wizardState.form.registration.preflight.det.jsonPreviewed) },
++              self: { warningAcknowledged: Boolean(wizardState.form.registration.preflight.self.warningAcknowledged) }
++            }
++          }
+         }
+       };
+       localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(snapshot));
+     } catch (error) {
+       console.warn('Unable to persist wizard state:', error);
+@@
+-  function updateChoiceSelection(choices, radios) {
+-    if (!choices) return;
+-    choices.forEach((choice, index) => {
+-      if (!choice) return;
+-      const radio = radios[index];
+-      choice.classList.toggle('wizard-choice--selected', Boolean(radio && radio.checked));
+-    });
+-  }
+-
+   function getStoredTheme() {
+@@
+-  let permissionsUI = createPermissionsUI(permissionsForm);
+-  let distributionUI = createDistributionUI(distributionForm);
+-  let advancedUI = createAdvancedUI(advancedForm);
++  let permissionsUI = createPermissionsUI(permissionsForm);
++  let distributionUI = createDistributionUI(distributionForm);
++  let advancedUI = createAdvancedUI(advancedForm);
++
++  const validationTimers = {};
++  const validationFingerprints = {};
+@@
+-  const validationTimers = {};
+-  const validationFingerprints = {};
+-
+   function scheduleServerValidation(stepId, payloadFactory) {

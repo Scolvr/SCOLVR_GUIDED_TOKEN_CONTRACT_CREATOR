@@ -1,0 +1,45 @@
+*** Begin Patch
+*** Update File: app.js
+@@
+-  function hydrateFormsFromState() {
+-    tokenNameInput.value = wizardState.form.tokenName || '';
+-
+-    const storedScope = wizardState.form.permissions.scope || '';
+-    permissionsRadios.forEach((radio) => {
+-      radio.checked = storedScope === radio.value;
+-    });
+-    updateChoiceSelection(permissionsChoices, permissionsRadios);
+-
+-    const storedDistribution = wizardState.form.distribution.type || '';
+-    distributionRadios.forEach((radio) => {
+-      radio.checked = storedDistribution === radio.value;
+-    });
+-    updateChoiceSelection(distributionChoices, distributionRadios);
+-
+-    if (advancedCheckbox) {
+-      advancedCheckbox.checked = Boolean(wizardState.form.advanced.confirmed);
+-    }
+-    if (advancedCheckboxContainer) {
+-      advancedCheckboxContainer.classList.toggle('wizard-checkbox--checked', Boolean(wizardState.form.advanced.confirmed));
+-    }
+-
+-    syncRegistrationSelection();
+-    syncRegistrationPreflightUI();
+-  }
++  function hydrateFormsFromState() {
++    tokenNameInput.value = wizardState.form.tokenName || '';
++
++    if (permissionsUI && typeof permissionsUI.setValues === 'function') {
++      permissionsUI.setValues(wizardState.form.permissions);
++    }
++    if (distributionUI && typeof distributionUI.setValues === 'function') {
++      distributionUI.setValues(wizardState.form.distribution);
++    }
++    if (advancedUI && typeof advancedUI.setValues === 'function') {
++      advancedUI.setValues(wizardState.form.advanced);
++    }
++
++    syncRegistrationSelection();
++    syncRegistrationPreflightUI();
++  }
+*** End Patch

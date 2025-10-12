@@ -1,0 +1,14 @@
+*** Begin Patch
+*** Update File: app.js
+@@
+-  function updateChoiceSelection(choices, radios) {
+-    if (!choices) return;
+-    choices.forEach((choice, index) => {
+-      if (!choice) return;
+-      const radio = radios[index];
+-      choice.classList.toggle('wizard-choice--selected', Boolean(radio && radio.checked));
+-    });
+-  }
+-
+   function getStoredTheme() {
+*** End Patch

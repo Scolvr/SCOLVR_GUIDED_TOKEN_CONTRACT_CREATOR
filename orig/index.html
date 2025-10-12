@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dash Token Wizard</title>
+  <link rel="preload" href="styles.css" as="style">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="wizard-header">
+    <div class="wizard-header__inner">
+      <div class="brand" aria-label="Dash Token Wizard">
+        <img class="brand__logo" src="https://media.dash.org/wp-content/uploads/dash-d-rounded-square-1000.png" alt="Dash logo" aria-hidden="true" width="48" height="48">
+        <span class="brand__title">Dash Token Wizard</span>
+      </div>
+      <nav class="wizard-path-nav" aria-label="Wizard progress (textual)">
+        <ol class="wizard-path" role="list">
+          <li class="wizard-path__item" data-step="naming" aria-current="step">
+            <span class="wizard-path__label">Naming</span>
+            <span class="wizard-path__pill" id="status-naming" aria-live="polite"></span>
+          </li>
+          <li class="wizard-path__item" data-step="permissions">
+            <span class="wizard-path__label">Permissions</span>
+            <span class="wizard-path__pill" id="status-permissions" aria-live="polite"></span>
+          </li>
+          <li class="wizard-path__item" data-step="distribution">
+            <span class="wizard-path__label">Distribution</span>
+            <span class="wizard-path__pill" id="status-distribution" aria-live="polite"></span>
+          </li>
+          <li class="wizard-path__item" data-step="advanced">
+            <span class="wizard-path__label">Advanced</span>
+            <span class="wizard-path__pill" id="status-advanced" aria-live="polite"></span>
+          </li>
+          <li class="wizard-path__item" data-step="registration">
+            <span class="wizard-path__label">Registration</span>
+            <span class="wizard-path__pill" id="status-registration" aria-live="polite"></span>
+          </li>
+        </ol>
+      </nav>
+      <div class="theme-toggle" role="radiogroup" aria-labelledby="theme-toggle-label">
+        <span id="theme-toggle-label" class="theme-toggle__label">Appearance</span>
+        <div class="theme-toggle__options">
+          <label class="theme-toggle__option">
+            <input type="radio" name="ui-theme" value="auto" aria-label="Use system appearance" checked>
+            <span>Auto</span>
+          </label>
+          <label class="theme-toggle__option">
+            <input type="radio" name="ui-theme" value="light" aria-label="Use light theme">
+            <span>Light</span>
+          </label>
+          <label class="theme-toggle__option">
+            <input type="radio" name="ui-theme" value="dark" aria-label="Use dark theme">
+            <span>Dark</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wizard-main" id="wizard" data-active-step="naming">
+    <section class="wizard-screen wizard-screen--active" id="screen-naming" data-step="naming">
+      <div class="wizard-screen__inner">
+        <form class="wizard-form" id="naming-form" novalidate>
+          <h1 class="wizard-screen__title" tabindex="-1">What is the name of the token you would like to create?</h1>
+          <div class="wizard-field">
+            <label class="wizard-field__label" for="token-name">Token name</label>
+            <input class="wizard-field__input" id="token-name" name="token-name" type="text" inputmode="text" autocomplete="off" placeholder="Mega Awesome Token" required maxlength="64" aria-describedby="token-name-message">
+            <p class="wizard-field__message" id="token-name-message" role="status" aria-live="polite"></p>
+          </div>
+          <div class="wizard-actions wizard-actions--end wizard-actions--sticky">
+            <button class="wizard-button wizard-button--primary" id="naming-next" type="submit" disabled>Next</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="wizard-screen" id="screen-permissions" data-step="permissions" hidden>
+      <div class="wizard-screen__inner">
+        <form class="wizard-form" id="permissions-form" novalidate>
+          <h1 class="wizard-screen__title" tabindex="-1">Who can manage token permissions?</h1>
+          <p class="wizard-screen__subtitle">Choose the approval model before continuing.</p>
+          <fieldset class="wizard-fieldset" aria-describedby="permissions-message">
+            <legend class="wizard-field__label">Permission scope</legend>
+            <label class="wizard-choice">
+              <input class="wizard-choice__input" type="radio" name="permissions-scope" value="owner">
+              <span class="wizard-choice__content">
+                <span class="wizard-choice__title">Contract owner only</span>
+                <span class="wizard-choice__hint">Only the designated owner can update permissions.</span>
+              </span>
+            </label>
+            <label class="wizard-choice">
+              <input class="wizard-choice__input" type="radio" name="permissions-scope" value="committee">
+              <span class="wizard-choice__content">
+                <span class="wizard-choice__title">Committee approval</span>
+                <span class="wizard-choice__hint">Require a multisig or committee review before changes.</span>
+              </span>
+            </label>
+          </fieldset>
+          <p class="wizard-field__message" id="permissions-message" role="status" aria-live="polite"></p>
+          <div class="wizard-actions wizard-actions--between wizard-actions--sticky">
+            <button class="wizard-button wizard-button--secondary" type="button" data-step-back="permissions">Back</button>
+            <button class="wizard-button wizard-button--primary" id="permissions-next" type="submit" disabled>Next</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="wizard-screen" id="screen-distribution" data-step="distribution" hidden>
+      <div class="wizard-screen__inner">
+        <form class="wizard-form" id="distribution-form" novalidate>
+          <h1 class="wizard-screen__title" tabindex="-1">How will tokens be distributed?</h1>
+          <p class="wizard-screen__subtitle">Select a distribution strategy for your token supply.</p>
+          <fieldset class="wizard-fieldset" aria-describedby="distribution-message">
+            <legend class="wizard-field__label">Distribution model</legend>
+            <label class="wizard-choice">
+              <input class="wizard-choice__input" type="radio" name="distribution-type" value="fixed">
+              <span class="wizard-choice__content">
+                <span class="wizard-choice__title">Block-based emission</span>
+                <span class="wizard-choice__hint">Emit a fixed amount every block interval.</span>
+              </span>
+            </label>
+            <label class="wizard-choice">
+              <input class="wizard-choice__input" type="radio" name="distribution-type" value="time">
+              <span class="wizard-choice__content">
+                <span class="wizard-choice__title">Time-based schedule</span>
+                <span class="wizard-choice__hint">Release rewards on a recurring time cadence.</span>
+              </span>
+            </label>
+          </fieldset>
+          <p class="wizard-field__message" id="distribution-message" role="status" aria-live="polite"></p>
+          <div class="wizard-actions wizard-actions--between wizard-actions--sticky">
+            <button class="wizard-button wizard-button--secondary" type="button" data-step-back="distribution">Back</button>
+            <button class="wizard-button wizard-button--primary" id="distribution-next" type="submit" disabled>Next</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="wizard-screen" id="screen-advanced" data-step="advanced" hidden>
+      <div class="wizard-screen__inner">
+        <form class="wizard-form" id="advanced-form" novalidate>
+          <h1 class="wizard-screen__title" tabindex="-1">Confirm advanced settings</h1>
+          <p class="wizard-screen__subtitle">Review riskier options before you continue.</p>
+          <div class="wizard-field wizard-field--checkbox">
+            <label class="wizard-checkbox" for="advanced-confirm">
+              <input class="wizard-checkbox__input" id="advanced-confirm" type="checkbox">
+              <span class="wizard-checkbox__label">I understand these advanced configuration choices.</span>
+            </label>
+          </div>
+          <p class="wizard-field__message" id="advanced-message" role="status" aria-live="polite"></p>
+          <div class="wizard-actions wizard-actions--between wizard-actions--sticky">
+            <button class="wizard-button wizard-button--secondary" type="button" data-step-back="advanced">Back</button>
+            <button class="wizard-button wizard-button--primary" id="advanced-next" type="submit" disabled>Next</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="wizard-screen" id="screen-registration" data-step="registration" hidden>
+      <div class="wizard-screen__inner">
+        <form class="wizard-form" id="registration-form" novalidate>
+          <h1 class="wizard-screen__title" tabindex="-1">How would you like to register your token?</h1>
+          <p class="wizard-screen__subtitle" id="registration-options-label">Choose one registration method.</p>
+          <div class="wizard-options" role="group" aria-labelledby="registration-options-label">
+            <label class="wizard-option" data-method="mobile">
+              <input class="wizard-option__input" type="radio" name="registration-method" value="mobile">
+              <span class="wizard-option__body">
+                <span class="wizard-option__header">
+                  <span class="wizard-option__title">Mobile (QR series)</span>
+                  <span class="wizard-option__check" aria-hidden="true"></span>
+                </span>
+                <span class="wizard-option__description">Show a sequence of QR codes containing the registration payload.</span>
+              </span>
+            </label>
+            <label class="wizard-option" data-method="det">
+              <input class="wizard-option__input" type="radio" name="registration-method" value="det">
+              <span class="wizard-option__body">
+                <span class="wizard-option__header">
+                  <span class="wizard-option__title">Dash Evo Tool (DET)</span>
+                  <span class="wizard-option__check" aria-hidden="true"></span>
+                </span>
+                <span class="wizard-option__description">Display the JSON payload.</span>
+              </span>
+            </label>
+            <label class="wizard-option" data-method="identity">
+              <input class="wizard-option__input" type="radio" name="registration-method" value="identity">
+              <span class="wizard-option__body">
+                <span class="wizard-option__header">
+                  <span class="wizard-option__title">Identity &amp; Private Key (not recommended)</span>
+                  <span class="wizard-option__check" aria-hidden="true"></span>
+                </span>
+                <span class="wizard-option__description">Use the library to self-register (not recommended).</span>
+              </span>
+            </label>
+          </div>
+          <p class="wizard-field__message" id="registration-message" role="status" aria-live="polite"></p>
+          <div class="wizard-qr" id="qr-preview" hidden>
+            <div class="wizard-qr__header">
+              <h2 class="wizard-qr__title">QR preview</h2>
+              <button class="wizard-button wizard-button--secondary wizard-button--ghost" type="button" id="qr-preview-button">Preview QR</button>
+            </div>
+            <div class="wizard-qr__content" id="qr-preview-content"></div>
+            <p class="wizard-qr__hint">Payload is chunked into multiple QR codes for demonstration.</p>
+          </div>
+          <div class="wizard-json" id="json-preview" hidden>
+            <div class="wizard-json__header">
+              <h2 class="wizard-json__title">JSON preview</h2>
+              <button class="wizard-button wizard-button--secondary" type="button" id="json-copy-button">Copy JSON</button>
+            </div>
+            <pre class="wizard-json__code" id="json-preview-content"></pre>
+          </div>
+          <div class="wizard-warning" id="identity-warning" role="status" aria-live="polite" hidden>
+            <span class="wizard-warning__badge" aria-hidden="true">!</span>
+            <span class="wizard-warning__text">Not recommended. Keep your private key safe.</span>
+          </div>
+          <div class="wizard-actions wizard-actions--between wizard-actions--sticky">
+            <button class="wizard-button wizard-button--secondary" type="button" data-step-back="registration">Back</button>
+            <button class="wizard-button wizard-button--primary" id="registration-next" type="submit" disabled>Next</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="sr-only" aria-live="polite" id="global-live-region"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+*** Begin Patch
+*** Update File: app.js
+@@
+-  function scheduleServerValidation(stepId, payloadFactory) {
+-    if (typeof fetch !== 'function') {
+-      return;
+-    }
+-
+-    if (validationTimers[stepId]) {
+-      clearTimeout(validationTimers[stepId]);
+-    }
+-
+-    validationTimers[stepId] = setTimeout(() => {
+-      const payload = payloadFactory();
+-      if (!payload) {
+-        delete validationTimers[stepId];
+-        delete lastValidationPayload[stepId];
+-        return;
+-      }
+-      lastValidationPayload[stepId] = payload;
+-      sendServerValidation(stepId, payload);
+-      delete validationTimers[stepId];
+-    }, 250);
+-  }
+-
+-  async function sendServerValidation(stepId, payload) {
+-    try {
+-      const response = await fetch('/api/validate', {
+-        method: 'POST',
+-        headers: {
+-          'Content-Type': 'application/json'
+-        },
+-        body: JSON.stringify({ stepId, data: payload })
+-      });
+-
+-      if (!response.ok) {
+-        return;
+-      }
+-
+-      const result = await response.json();
+-      if (!result || result.stepId !== stepId) {
+-        delete validationTimers[stepId];
+-        return;
+-      }
+-
+-      delete validationTimers[stepId];
+-      applyServerValidation(stepId, result);
+-    } catch (error) {
+-      delete validationTimers[stepId];
+-      delete lastValidationPayload[stepId];
+-      console.debug('Validation request failed', error);
+-    }
+-  }
+-
+-  function applyServerValidation(stepId, result) {
+-    const validity = result.validity === 'valid' ? 'valid' : result.validity === 'invalid' ? 'invalid' : null;
+-    if (!validity) {
+-      return;
+-    }
+-
+-    if (stepId === 'naming') {
+-      const latest = lastValidationPayload[stepId] && lastValidationPayload[stepId].tokenName;
+-      const current = (wizardState.form.tokenName || '').trim();
+-      if (typeof latest === 'string' && latest !== current) {
+-        return;
+-      }
+-    }
+-
+-    updateStepState(stepId, { validity, touched: true });
+-
+-    const reason = Array.isArray(result.reasons) && result.reasons.length ? result.reasons[0] : '';
+-
+-    switch (stepId) {
+-      case 'naming':
+-        if (validity === 'valid') {
+-          tokenNameMessage.textContent = '';
+-          namingNextButton.disabled = false;
+-        } else {
+-          tokenNameMessage.textContent = reason || 'Please enter a token name (2–64 characters).';
+-          namingNextButton.disabled = true;
+-        }
+-        break;
+-      default:
+-        break;
+-    }
+-
+-    delete lastValidationPayload[stepId];
+-    persistState();
+-  }
++  function scheduleServerValidation(stepId, payloadFactory) {
++    if (typeof fetch !== 'function') {
++      return;
++    }
++
++    if (validationTimers[stepId]) {
++      clearTimeout(validationTimers[stepId]);
++    }
++
++    validationTimers[stepId] = setTimeout(() => {
++      const payload = payloadFactory();
++      if (!payload) {
++        cancelPendingValidation(stepId);
++        return;
++      }
++
++      const fingerprint = JSON.stringify(payload);
++      validationFingerprints[stepId] = fingerprint;
++      sendServerValidation(stepId, payload, fingerprint);
++      delete validationTimers[stepId];
++    }, 250);
++  }
++
++  async function sendServerValidation(stepId, payload, fingerprint) {
++    try {
++      const response = await fetch('/api/validate', {
++        method: 'POST',
++        headers: {
++          'Content-Type': 'application/json'
++        },
++        body: JSON.stringify({ stepId, payload })
++      });
++
++      if (validationFingerprints[stepId] !== fingerprint) {
++        return;
++      }
++
++      if (response.status === 400) {
++        updateStepState(stepId, { validity: 'invalid', touched: true });
++        applyServerValidation(stepId, { stepId, validity: 'invalid', reasons: [] });
++        delete validationFingerprints[stepId];
++        return;
++      }
++
++      if (!response.ok) {
++        delete validationFingerprints[stepId];
++        return;
++      }
++
++      const result = await response.json();
++      if (!result || result.stepId !== stepId) {
++        delete validationFingerprints[stepId];
++        return;
++      }
++
++      delete validationFingerprints[stepId];
++      applyServerValidation(stepId, result);
++    } catch (error) {
++      delete validationFingerprints[stepId];
++      console.debug('Validation request failed', error);
++    }
++  }
++
++  function applyServerValidation(stepId, result) {
++    const validity = result.validity === 'valid' ? 'valid' : result.validity === 'invalid' ? 'invalid' : null;
++    if (!validity) {
++      return;
++    }
++
++    updateStepState(stepId, { validity, touched: true });
++
++    const reason = Array.isArray(result.reasons) && result.reasons.length ? result.reasons[0] : '';
++
++    switch (stepId) {
++      case 'naming':
++        if (validity === 'valid') {
++          tokenNameMessage.textContent = '';
++          namingNextButton.disabled = false;
++        } else {
++          tokenNameMessage.textContent = reason || 'Please enter a token name (2–64 characters).';
++          namingNextButton.disabled = true;
++        }
++        break;
++      case 'permissions':
++        if (validity === 'valid') {
++          permissionsMessage.textContent = '';
++          permissionsNextButton.disabled = false;
++        } else {
++          permissionsMessage.textContent = reason || 'Review the supply configuration.';
++          permissionsNextButton.disabled = true;
++        }
++        break;
++      case 'distribution':
++        if (validity === 'valid') {
++          distributionMessage.textContent = '';
++          distributionNextButton.disabled = false;
++        } else {
++          distributionMessage.textContent = reason || 'Distribution settings are invalid.';
++          distributionNextButton.disabled = true;
++        }
++        break;
++      case 'advanced':
++        if (validity === 'valid') {
++          advancedMessage.textContent = '';
++          advancedNextButton.disabled = false;
++        } else {
++          advancedMessage.textContent = reason || 'Advanced configuration is invalid.';
++          advancedNextButton.disabled = true;
++        }
++        break;
++      default:
++        break;
++    }
++
++    persistState();
++  }
+*** End Patch

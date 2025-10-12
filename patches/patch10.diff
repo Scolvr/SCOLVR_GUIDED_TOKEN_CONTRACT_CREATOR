@@ -1,0 +1,13 @@
+*** Begin Patch
+*** Update File: app.js
+@@
+-  let permissionsUI = createPermissionsUI(permissionsForm);
+-  let distributionUI = createDistributionUI(distributionForm);
+-  let advancedUI = createAdvancedUI(advancedForm);
++  let permissionsUI = createPermissionsUI(permissionsForm);
++  let distributionUI = createDistributionUI(distributionForm);
++  let advancedUI = createAdvancedUI(advancedForm);
++
++  const validationTimers = {};
++  const validationFingerprints = {};
+*** End Patch

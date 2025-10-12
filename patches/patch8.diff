@@ -1,0 +1,194 @@
+*** Begin Patch
+*** Update File: app.js
+@@
+   function loadState() {
+     const fallback = createDefaultWizardState();
+     try {
+       const stored = localStorage.getItem(STATE_STORAGE_KEY);
+       if (!stored) {
+         return fallback;
+       }
+       const parsed = JSON.parse(stored);
+       const state = createDefaultWizardState();
+       let storedFurthestIndex = null;
+ 
+       if (parsed && typeof parsed === 'object') {
+         if (typeof parsed.active === 'string' && STEP_SEQUENCE.includes(parsed.active)) {
+           state.active = parsed.active;
+         }
+         if (typeof parsed.furthestValidIndex === 'number') {
+           storedFurthestIndex = clampFurthestIndex(parsed.furthestValidIndex);
+         }
+ 
+         STEP_SEQUENCE.forEach((stepId) => {
+           const persisted = parsed.steps && parsed.steps[stepId];
+           const legacyStatus = parsed.stepStatus && parsed.stepStatus[stepId];
+           const stepState = state.steps[stepId];
+ 
+           if (persisted && typeof persisted === 'object') {
+             if (persisted.validity === 'valid' || persisted.validity === 'invalid' || persisted.validity === 'unknown') {
+               stepState.validity = persisted.validity;
+             }
+             if (typeof persisted.touched === 'boolean') {
+               stepState.touched = persisted.touched;
+             }
+           } else if (legacyStatus === 'valid' || legacyStatus === 'invalid') {
+             stepState.validity = legacyStatus;
+             stepState.touched = true;
+           }
+         });
+ 
+-        const form = parsed.form && typeof parsed.form === 'object' ? parsed.form : parsed;
+-        if (form) {
+-          if (typeof form.tokenName === 'string') {
+-            state.form.tokenName = form.tokenName;
+-          }
+-          if (form.permissions && typeof form.permissions.scope === 'string') {
+-            state.form.permissions.scope = form.permissions.scope;
+-          } else if (typeof parsed.permissionsScope === 'string') {
+-            state.form.permissions.scope = parsed.permissionsScope;
+-          }
+-          if (form.distribution && typeof form.distribution.type === 'string') {
+-            state.form.distribution.type = form.distribution.type;
+-          } else if (typeof parsed.distributionType === 'string') {
+-            state.form.distribution.type = parsed.distributionType;
+-          }
+-          if (form.advanced && typeof form.advanced.confirmed === 'boolean') {
+-            state.form.advanced.confirmed = form.advanced.confirmed;
+-          } else if (typeof parsed.advancedConfirmed === 'boolean') {
+-            state.form.advanced.confirmed = parsed.advancedConfirmed;
+-          }
+-          if (form.registration && typeof form.registration === 'object') {
+-            if (typeof form.registration.method === 'string') {
+-              state.form.registration.method = form.registration.method;
+-            }
+-            const preflight = form.registration.preflight;
+-            if (preflight && typeof preflight === 'object') {
+-              if (preflight.mobile && typeof preflight.mobile.qrPrepared === 'boolean') {
+-                state.form.registration.preflight.mobile.qrPrepared = preflight.mobile.qrPrepared;
+-              }
+-              if (preflight.det && typeof preflight.det.jsonPreviewed === 'boolean') {
+-                state.form.registration.preflight.det.jsonPreviewed = preflight.det.jsonPreviewed;
+-              }
+-              if (preflight.self && typeof preflight.self.warningAcknowledged === 'boolean') {
+-                state.form.registration.preflight.self.warningAcknowledged = preflight.self.warningAcknowledged;
+-              }
+-            }
+-          } else if (typeof parsed.registrationMethod === 'string') {
+-            state.form.registration.method = parsed.registrationMethod;
+-          }
+-        }
++        const form = parsed.form && typeof parsed.form === 'object' ? parsed.form : {};
++
++        if (typeof form.tokenName === 'string') {
++          state.form.tokenName = form.tokenName;
++        }
++
++        if (form.permissions && typeof form.permissions === 'object') {
++          const permissions = form.permissions;
++          if (Number.isInteger(permissions.decimals)) {
++            state.form.permissions.decimals = permissions.decimals;
++          }
++          if (typeof permissions.baseSupply === 'string') {
++            state.form.permissions.baseSupply = permissions.baseSupply;
++          }
++          state.form.permissions.useMaxSupply = Boolean(permissions.useMaxSupply);
++          if (typeof permissions.maxSupply === 'string') {
++            state.form.permissions.maxSupply = permissions.maxSupply;
++          }
++          state.form.permissions.keepsHistory = normalizeKeepsHistory(permissions.keepsHistory);
++          state.form.permissions.startAsPaused = Boolean(permissions.startAsPaused);
++          state.form.permissions.allowTransferToFrozenBalance = Boolean(permissions.allowTransferToFrozenBalance);
++        }
++
++        if (form.distribution && typeof form.distribution === 'object' &&
++          (form.distribution.cadence || form.distribution.emission)) {
++          state.form.distribution = cloneDistributionValues(form.distribution);
++        }
++
++        if (form.advanced && typeof form.advanced === 'object') {
++          if (typeof form.advanced.tradeMode === 'string') {
++            state.form.advanced.tradeMode = form.advanced.tradeMode;
++          }
++          state.form.advanced.changeControl = normalizeChangeControl(form.advanced.changeControl);
++        }
++
++        if (form.registration && typeof form.registration === 'object') {
++          if (typeof form.registration.method === 'string') {
++            state.form.registration.method = form.registration.method;
++          }
++          const preflight = form.registration.preflight;
++          if (preflight && typeof preflight === 'object') {
++            state.form.registration.preflight = {
++              mobile: {
++                qrPrepared: Boolean(preflight.mobile && preflight.mobile.qrPrepared)
++              },
++              det: {
++                jsonPreviewed: Boolean(preflight.det && preflight.det.jsonPreviewed)
++              },
++              self: {
++                warningAcknowledged: Boolean(preflight.self && preflight.self.warningAcknowledged)
++              }
++            };
++          }
++        } else if (typeof parsed.registrationMethod === 'string') {
++          state.form.registration.method = parsed.registrationMethod;
++        }
+       }
+ 
+       const computedFurthest = computeFurthestValidIndexFromSteps(state.steps);
+       state.furthestValidIndex = storedFurthestIndex === null
+         ? computedFurthest
+@@
+   function persistState() {
+     try {
+       const snapshot = {
+         active: wizardState.active,
+         furthestValidIndex: wizardState.furthestValidIndex,
+         steps: STEP_SEQUENCE.reduce((accumulator, stepId) => {
+           const step = wizardState.steps[stepId];
+           accumulator[stepId] = {
+             id: stepId,
+             validity: step.validity,
+             touched: step.touched
+           };
+           return accumulator;
+         }, {}),
+         form: {
+-          tokenName: wizardState.form.tokenName,
+-          permissions: { scope: wizardState.form.permissions.scope },
+-          distribution: { type: wizardState.form.distribution.type },
+-          advanced: { confirmed: wizardState.form.advanced.confirmed },
+-          registration: {
+-            method: wizardState.form.registration.method,
+-            preflight: wizardState.form.registration.preflight
+-          }
++          tokenName: wizardState.form.tokenName,
++          permissions: {
++            decimals: wizardState.form.permissions.decimals,
++            baseSupply: wizardState.form.permissions.baseSupply,
++            useMaxSupply: wizardState.form.permissions.useMaxSupply,
++            maxSupply: wizardState.form.permissions.maxSupply,
++            keepsHistory: normalizeKeepsHistory(wizardState.form.permissions.keepsHistory),
++            startAsPaused: Boolean(wizardState.form.permissions.startAsPaused),
++            allowTransferToFrozenBalance: Boolean(wizardState.form.permissions.allowTransferToFrozenBalance)
++          },
++          distribution: cloneDistributionValues(wizardState.form.distribution),
++          advanced: {
++            tradeMode: wizardState.form.advanced.tradeMode,
++            changeControl: normalizeChangeControl(wizardState.form.advanced.changeControl)
++          },
++          registration: {
++            method: wizardState.form.registration.method,
++            preflight: {
++              mobile: { qrPrepared: Boolean(wizardState.form.registration.preflight.mobile.qrPrepared) },
++              det: { jsonPreviewed: Boolean(wizardState.form.registration.preflight.det.jsonPreviewed) },
++              self: { warningAcknowledged: Boolean(wizardState.form.registration.preflight.self.warningAcknowledged) }
++            }
++          }
+         }
+       };
+       localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(snapshot));
+     } catch (error) {
+       console.warn('Unable to persist wizard state:', error);
+*** End Patch

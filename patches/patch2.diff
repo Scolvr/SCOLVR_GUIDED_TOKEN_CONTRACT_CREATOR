@@ -1,0 +1,16 @@
+*** Begin Patch
+*** Update File: app.js
+@@
+-  const advancedMessage = document.getElementById('advanced-message');
+-  const advancedNextButton = document.getElementById('advanced-next');
+-
+-  let permissionsUI = null;
+-  let distributionUI = null;
+-  let advancedUI = null;
++  const advancedMessage = document.getElementById('advanced-message');
++  const advancedNextButton = document.getElementById('advanced-next');
++
++  let permissionsUI = createPermissionsUI(permissionsForm);
++  let distributionUI = createDistributionUI(distributionForm);
++  let advancedUI = createAdvancedUI(advancedForm);
+*** End Patch

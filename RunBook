@@ -1,0 +1,91 @@
+Operating mode
+0) Scope & Principles
+	•	TurboTax‑like, left→right wizard; full‑bleed layout; top labels are text only (not interactive).
+	•	Steps: Naming → Permissions → Distribution → Advanced → Registration.
+	•	Keep no Back on the first step. Keep labels non‑clickable. Remove any decorative line behind the labels.
+	•	Follow this runbook exactly; keep changes in small, verifiable increments.
+
+1) Operating Mode (unchanged + tightened)
+	1.	After each change: HTML lint (or quick validator) → tsc --noEmit → vitest run.
+	2.	Keep diffs focused; commit style: feat(frontend): add Registration preflight gating.
+	3.	Prefer feature flags for advanced/skip‑able screens.
+	4.	Auto‑format on save (Prettier or editor default).
+
+2) Golden Rules (extended)
+	1.	No frameworks (frontend vanilla JS; backend Express + TypeScript + Zod).
+	2.	Top progress labels are text (not buttons); no baseline line in the header.
+	3.	No Back on step 1.
+	4.	Exact copy matches prompts (titles, placeholders).
+	5.	Security: “Identity & Private Key” shows a warning; no real key ops in demo.
+	6.	Strict gating: A step is “Valid” only when its required inputs pass client+server validation; Registration requires method‑specific preflight (see §5).
+	7.	Theme switcher: Provide an Appearance toggle (Auto | Light | Dark), persisted in localStorage; default Auto uses prefers-color-scheme.
+	8.	Accessibility first: focus‑visible; aria-live for pill changes; keys & screen readers.
+
+3) Environment & Conventions
+	•	Node 20, ESM ("type":"module", tsconfig with module: "NodeNext").
+	•	Imports without file extension (e.g., import { validateStep } from './validator').
+	•	Public API served at /api/*; allow CORS in dev.
+
+4) State Model & Navigation
+	•	wizardState = { active, validity: Record<step,"unknown"|"valid"|"invalid">, form: { naming, permissions, distribution, advanced, registration } } persisted to localStorage.
+	•	Navigation via Back/Next only; do not allow jumps. Deep‑links redirect to the first invalid step.
+	•	Pills reflect server verdicts (debounced /api/validate); announce changes via aria-live="polite".
+
+5) Step DoD (Definition of Done)
+	•	Naming: tokenName trimmed, length 2–64, no leading/trailing spaces → Valid.
+	•	Permissions: capture decimals, baseSupply, optional maxSupply, keeps‑history flags, startAsPaused, allowTransferToFrozenBalance.
+	•	Constraint: if maxSupply is set, it must be ≥ baseSupply (spec).  ￼
+	•	Distribution: UI to choose Perpetual (Block/Time/Epoch) + a Function:
+	•	Random: enforce min ≤ max (spec).  ￼
+	•	StepDecreasingAmount: if max_interval_count missing, default 128 (spec).  ￼
+	•	Support FixedAmount; (others optional later).
+	•	Advanced: minimal controls for marketplace rules (e.g., NotTradeable) and change‑control/admin rules (freeze/unfreeze/destroyFrozen/emergency).
+	•	Registration: pill becomes Valid only after preflight:
+	•	Mobile (QR): user clicked Generate QR and first QR rendered.
+	•	DET: user clicked Show JSON and JSON preview rendered.
+	•	Identity & Private Key: user ticked “I understand the risks” and clicked Proceed (still “not recommended”).
+	•	Each step has a collapsible “Step‑by‑step Help” (4–7 bullets: what fields mean, constraints, examples).
+
+6) Backend Contract & Validation
+	•	POST /api/validate: { stepId, payload } → { stepId, validity, reasons? }.
+	•	Enforce spec rules:
+	•	Supply bound: max_supply can never be less than base_supply.  ￼
+	•	Random: min ≤ max.  ￼
+	•	StepDecreasingAmount: default max_interval_count = 128.  ￼
+	•	Deterministic messages; map snake_case ↔ camelCase at the boundary.
+
+7) Error Playbooks (expanded)
+	•	TS/JS build errors: fix type boundaries first (Zod ↔ controllers).
+	•	Validation failures: surface first reason inline; keep copy short, action‑oriented.
+	•	Distribution edge cases:
+	•	If Random range invalid → { code: "E_RANDOM_RANGE" } in logs; UI shows friendly text.  ￼
+	•	If StepDecreasing lacks max_interval_count → set default 128 before deeper checks.  ￼
+	•	Business constraint: E_MAX_SUPPLY_BOUND when base_supply > max_supply.  ￼
+	•	QR chunking: if reassembly mismatch, verify UTF‑8 length vs code units, reduce maxChars, ensure seq ordering; add emoji test.
+	•	Assets/CORS: fallback SVG “Dash” if logo fails; enable permissive CORS in dev.
+	•	UI regressions: if labels appear clickable, remove hover affordance/pointer; ensure Back hidden on first step.
+	•	Self‑registration stub: on failure, show red banner; log payload id + correlation id.
+
+8) Observability & Logging
+	•	Structured logs (JSON) with stepId, validity, reasons[], correlationId.
+	•	Log preflight milestones for Registration (qrPrepared/jsonPreviewed/warningAcknowledged).
+	•	Mask potentially sensitive values; never log secrets/private keys.
+
+9) Performance Budgets
+	•	First interaction ≤ 100 ms on desktop, ≤ 200 ms on mobile.
+	•	Bundle keeps vanilla; avoid large assets; lazy‑render previews.
+
+10) Accessibility Checklist
+	•	Focus‑visible outlines; form labels bound to inputs; aria-live="polite" for pill updates.
+	•	Respect prefers-reduced-motion.
+	•	Minimum touch target 44×44 px; color contrast WCAG AA.
+
+11) Quality Gates (CI)
+	•	tsc --noEmit passes.
+	•	vitest run passes; ≥95% coverage for validators and QR chunking property‑based tests.
+	•	eslint (recommended) or equivalent static checks pass.
+	•	Lighthouse Accessibility ≥90 on core screens.
+
+12) PR Template (pointer)
+	•	Use the project’s PR checklist (pills, strict progression, theme toggle, steps Valid only when complete, /api/validate rules enforced).
+	•	Include screenshots of each step (light/dark), plus a short screencast of Registration preflight.

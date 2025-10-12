@@ -1,0 +1,99 @@
+*** Begin Patch
+*** Update File: app.js
+@@
+-  function createDefaultWizardState() {
++  const DEFAULT_KEEP_HISTORY = {
++    transfers: true,
++    mints: true,
++    burns: true,
++    freezes: false
++  };
++
++  const DEFAULT_CHANGE_CONTROL_FLAGS = {
++    freeze: true,
++    unfreeze: true,
++    destroyFrozen: false,
++    emergency: false,
++    admin: true
++  };
++
++  function createDefaultWizardState() {
+     const steps = STEP_SEQUENCE.reduce((accumulator, id) => {
+       accumulator[id] = { id, validity: 'unknown', touched: false };
+       return accumulator;
+     }, {});
+ 
+     return {
+       active: 'naming',
+       furthestValidIndex: -1,
+       steps,
+       form: {
+         tokenName: '',
+-        permissions: { scope: '' },
+-        distribution: { type: '' },
+-        advanced: { confirmed: false },
++        permissions: {
++          decimals: 2,
++          baseSupply: '',
++          useMaxSupply: false,
++          maxSupply: '',
++          keepsHistory: { ...DEFAULT_KEEP_HISTORY },
++          startAsPaused: false,
++          allowTransferToFrozenBalance: false
++        },
++        distribution: {
++          cadence: {
++            type: 'BlockBasedDistribution',
++            intervalBlocks: '10',
++            intervalSeconds: '60',
++            epoch: 'monthly',
++            startBlock: '',
++            startTimestamp: ''
++          },
++          emission: {
++            type: 'FixedAmount',
++            amount: '100',
++            min: '10',
++            max: '100',
++            stepCount: '4',
++            decreasePerIntervalNumerator: '1',
++            decreasePerIntervalDenominator: '2',
++            distributionStartAmount: '500',
++            trailingDistributionIntervalAmount: '25'
++          }
++        },
++        advanced: {
++          tradeMode: 'permissionless',
++          changeControl: { ...DEFAULT_CHANGE_CONTROL_FLAGS }
++        },
+         registration: {
+           method: '',
+           preflight: {
+             mobile: { qrPrepared: false },
+             det: { jsonPreviewed: false },
+@@
+ 
+   const wizardState = loadState();
+   const tokenNamePattern = createTokenNamePattern();
+ 
+   const wizardElement = document.getElementById('wizard');
+@@
+-  const permissionsRadios = Array.from(document.querySelectorAll('input[name="permissions-scope"]'));
+-  const permissionsChoices = permissionsRadios.map((radio) => radio.closest('.wizard-choice'));
+   const permissionsMessage = document.getElementById('permissions-message');
+   const permissionsNextButton = document.getElementById('permissions-next');
+ 
+-  const distributionRadios = Array.from(document.querySelectorAll('input[name="distribution-type"]'));
+-  const distributionChoices = distributionRadios.map((radio) => radio.closest('.wizard-choice'));
+   const distributionMessage = document.getElementById('distribution-message');
+   const distributionNextButton = document.getElementById('distribution-next');
+ 
+-  const advancedCheckbox = document.getElementById('advanced-confirm');
+-  const advancedCheckboxContainer = advancedCheckbox ? advancedCheckbox.closest('.wizard-checkbox') : null;
+   const advancedMessage = document.getElementById('advanced-message');
+   const advancedNextButton = document.getElementById('advanced-next');
+-
+-  let permissionsUI = null;
+-  let distributionUI = null;
+-  let advancedUI = null;
+*** End Patch

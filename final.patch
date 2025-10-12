@@ -1,0 +1,1127 @@
+diff --git a/index.html b/index.html
+--- a/index.html
++++ b/index.html
+@@ -9,60 +9,64 @@
+ </head>
+ <body>
+   <header class="wizard-header">
+-    <div class="wizard-header__inner">
+-      <div class="brand" aria-label="Dash Token Wizard">
+-        <img class="brand__logo" src="https://media.dash.org/wp-content/uploads/dash-d-rounded-square-1000.png" alt="Dash logo" aria-hidden="true" width="48" height="48">
+-        <span class="brand__title">Dash Token Wizard</span>
+-      </div>
+-      <nav class="wizard-path-nav" aria-label="Wizard progress (textual)">
++    <div class="wizard-header__inner header-flex">
++      <div class="header-left">
++        <div class="brand" aria-label="Dash Token Wizard">
++          <img class="brand__logo" src="https://media.dash.org/wp-content/uploads/dash-d-rounded-square-1000.png" alt="Dash logo" aria-hidden="true" width="48" height="48">
++          <span class="brand__title">Dash Token Wizard</span>
++        </div>
++      </div>
++      <nav class="wizard-path-nav header-center" aria-label="Wizard progress (textual)">
+         <ol class="wizard-path" role="list">
+           <li class="wizard-path__item" data-step="naming" aria-current="step">
+-            <span class="wizard-path__label">Naming</span>
+-            <span class="wizard-path__pill" id="status-naming" aria-live="polite"></span>
++            <span class="wizard-path__label wizard-step">Naming</span>
++            <span class="wizard-path__pill pill" id="status-naming" aria-live="polite"></span>
+           </li>
+           <li class="wizard-path__item" data-step="permissions">
+-            <span class="wizard-path__label">Permissions</span>
+-            <span class="wizard-path__pill" id="status-permissions" aria-live="polite"></span>
++            <span class="wizard-path__label wizard-step">Permissions</span>
++            <span class="wizard-path__pill pill" id="status-permissions" aria-live="polite"></span>
+           </li>
+           <li class="wizard-path__item" data-step="distribution">
+-            <span class="wizard-path__label">Distribution</span>
+-            <span class="wizard-path__pill" id="status-distribution" aria-live="polite"></span>
++            <span class="wizard-path__label wizard-step">Distribution</span>
++            <span class="wizard-path__pill pill" id="status-distribution" aria-live="polite"></span>
+           </li>
+           <li class="wizard-path__item" data-step="advanced">
+-            <span class="wizard-path__label">Advanced</span>
+-            <span class="wizard-path__pill" id="status-advanced" aria-live="polite"></span>
++            <span class="wizard-path__label wizard-step">Advanced</span>
++            <span class="wizard-path__pill pill" id="status-advanced" aria-live="polite"></span>
+           </li>
+           <li class="wizard-path__item" data-step="registration">
+-            <span class="wizard-path__label">Registration</span>
+-            <span class="wizard-path__pill" id="status-registration" aria-live="polite"></span>
++            <span class="wizard-path__label wizard-step">Registration</span>
++            <span class="wizard-path__pill pill" id="status-registration" aria-live="polite"></span>
+           </li>
+         </ol>
+       </nav>
+-      <div class="theme-toggle" role="radiogroup" aria-labelledby="theme-toggle-label">
+-        <span id="theme-toggle-label" class="theme-toggle__label">Appearance</span>
+-        <div class="theme-toggle__options">
+-          <label class="theme-toggle__option">
+-            <input type="radio" name="ui-theme" value="auto" aria-label="Use system appearance" checked>
+-            <span>Auto</span>
+-          </label>
+-          <label class="theme-toggle__option">
+-            <input type="radio" name="ui-theme" value="light" aria-label="Use light theme">
+-            <span>Light</span>
+-          </label>
+-          <label class="theme-toggle__option">
+-            <input type="radio" name="ui-theme" value="dark" aria-label="Use dark theme">
+-            <span>Dark</span>
+-          </label>
++      <div class="header-right">
++        <div class="theme-toggle" role="radiogroup" aria-labelledby="theme-toggle-label">
++          <span id="theme-toggle-label" class="theme-toggle__label">Appearance</span>
++          <div class="theme-toggle__options">
++            <label class="theme-toggle__option">
++              <input type="radio" name="ui-theme" value="auto" aria-label="Use system appearance" checked>
++              <span>Auto</span>
++            </label>
++            <label class="theme-toggle__option">
++              <input type="radio" name="ui-theme" value="light" aria-label="Use light theme">
++              <span>Light</span>
++            </label>
++            <label class="theme-toggle__option">
++              <input type="radio" name="ui-theme" value="dark" aria-label="Use dark theme">
++              <span>Dark</span>
++            </label>
++          </div>
+         </div>
+       </div>
+     </div>
+   </header>
+ 
+-  <main class="wizard-main" id="wizard" data-active-step="naming">
++  <main class="wizard-main wizard-container" id="wizard" data-active-step="naming">
+     <section class="wizard-screen wizard-screen--active" id="screen-naming" data-step="naming">
+       <div class="wizard-screen__inner">
+         <form class="wizard-form" id="naming-form" novalidate>
+-          <h1 class="wizard-screen__title" tabindex="-1">What is the name of the token you would like to create?</h1>
++          <h1 class="wizard-screen__title" id="title-naming" tabindex="-1">What is the name of the token you would like to create?</h1>
+           <div class="wizard-field">
+             <label class="wizard-field__label" for="token-name">Token name</label>
+             <input class="wizard-field__input" id="token-name" name="token-name" type="text" inputmode="text" autocomplete="off" placeholder="Mega Awesome Token" required maxlength="64" aria-describedby="token-name-message">
+@@ -78,7 +82,7 @@
+     <section class="wizard-screen" id="screen-permissions" data-step="permissions" hidden>
+       <div class="wizard-screen__inner">
+         <form class="wizard-form" id="permissions-form" novalidate>
+-          <h1 class="wizard-screen__title" tabindex="-1">Who can manage token permissions?</h1>
++          <h1 class="wizard-screen__title" id="title-permissions" tabindex="-1">Who can manage token permissions?</h1>
+           <p class="wizard-screen__subtitle">Choose the approval model before continuing.</p>
+           <fieldset class="wizard-fieldset" aria-describedby="permissions-message">
+             <legend class="wizard-field__label">Permission scope</legend>
+@@ -109,7 +113,7 @@
+     <section class="wizard-screen" id="screen-distribution" data-step="distribution" hidden>
+       <div class="wizard-screen__inner">
+         <form class="wizard-form" id="distribution-form" novalidate>
+-          <h1 class="wizard-screen__title" tabindex="-1">How will tokens be distributed?</h1>
++          <h1 class="wizard-screen__title" id="title-distribution" tabindex="-1">How will tokens be distributed?</h1>
+           <p class="wizard-screen__subtitle">Select a distribution strategy for your token supply.</p>
+           <fieldset class="wizard-fieldset" aria-describedby="distribution-message">
+             <legend class="wizard-field__label">Distribution model</legend>
+@@ -140,7 +144,7 @@
+     <section class="wizard-screen" id="screen-advanced" data-step="advanced" hidden>
+       <div class="wizard-screen__inner">
+         <form class="wizard-form" id="advanced-form" novalidate>
+-          <h1 class="wizard-screen__title" tabindex="-1">Confirm advanced settings</h1>
++          <h1 class="wizard-screen__title" id="title-advanced" tabindex="-1">Confirm advanced settings</h1>
+           <p class="wizard-screen__subtitle">Review riskier options before you continue.</p>
+           <div class="wizard-field wizard-field--checkbox">
+             <label class="wizard-checkbox" for="advanced-confirm">
+@@ -160,7 +164,7 @@
+     <section class="wizard-screen" id="screen-registration" data-step="registration" hidden>
+       <div class="wizard-screen__inner">
+         <form class="wizard-form" id="registration-form" novalidate>
+-          <h1 class="wizard-screen__title" tabindex="-1">How would you like to register your token?</h1>
++          <h1 class="wizard-screen__title" id="title-registration" tabindex="-1">How would you like to register your token?</h1>
+           <p class="wizard-screen__subtitle" id="registration-options-label">Choose one registration method.</p>
+           <div class="wizard-options" role="group" aria-labelledby="registration-options-label">
+             <label class="wizard-option" data-method="mobile">
+diff --git a/styles.css b/styles.css
+--- a/styles.css
++++ b/styles.css
+@@ -44,6 +44,13 @@
+   --font-size-2xl: 2.25rem;
+ 
+   --header-height: 72px;
++  --page-gutter: clamp(16px, 4vw, 48px);
++  --content-max-width: 720px;
++  --actions-max-width: 720px;
++  --bp-xs: 480px;
++  --bp-sm: 600px;
++  --bp-md: 900px;
++  --bp-lg: 1200px;
+ 
+   --transition-duration: 160ms;
+   --transition-easing: cubic-bezier(0.2, 0.6, 0.2, 1);
+@@ -82,18 +89,6 @@
+   color-scheme: dark;
+ }
+ 
+-html[data-theme='dark'] .wizard-path__pill {
+-  box-shadow: inset 0 0 0 1px hsla(225, 25%, 68%, 0.4);
+-}
+-
+-html[data-theme='dark'] .wizard-path__pill--valid {
+-  box-shadow: inset 0 0 0 1px hsla(132, 55%, 72%, 0.5);
+-}
+-
+-html[data-theme='dark'] .wizard-path__pill--invalid {
+-  box-shadow: inset 0 0 0 1px hsla(31, 95%, 74%, 0.55);
+-}
+-
+ html[data-theme='auto'] {
+   color-scheme: light;
+ }
+@@ -130,16 +125,20 @@
+     color-scheme: dark;
+   }
+ 
+-  html[data-theme='auto'] .wizard-path__pill {
+-    box-shadow: inset 0 0 0 1px hsla(225, 25%, 68%, 0.4);
+-  }
+-
+-  html[data-theme='auto'] .wizard-path__pill--valid {
+-    box-shadow: inset 0 0 0 1px hsla(132, 55%, 72%, 0.5);
+-  }
+-
+-  html[data-theme='auto'] .wizard-path__pill--invalid {
+-    box-shadow: inset 0 0 0 1px hsla(31, 95%, 74%, 0.55);
++  html[data-theme='auto'] .pill {
++    background: var(--color-surface);
++    border-color: var(--color-border);
++    color: var(--color-text);
++  }
++
++  html[data-theme='auto'] .pill.valid {
++    border-color: var(--color-primary);
++    color: var(--color-primary);
++  }
++
++  html[data-theme='auto'] .pill.invalid {
++    border-color: var(--color-border-strong);
++    color: var(--color-muted);
+   }
+ }
+ 
+@@ -177,7 +176,7 @@
+   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+   color: var(--color-text);
+   background-color: var(--color-background);
+-  font-size: var(--font-size-sm);
++  font-size: clamp(0.95rem, 0.3vw + 0.9rem, 1.05rem);
+   line-height: 1.5;
+   -webkit-font-smoothing: antialiased;
+   display: flex;
+@@ -204,7 +203,6 @@
+ 
+ .wizard-header {
+   background: var(--color-surface);
+-  border-bottom: 1px solid var(--color-border);
+   position: sticky;
+   top: 0;
+   z-index: 10;
+@@ -213,24 +211,70 @@
+ }
+ 
+ .wizard-header__inner {
+-  max-width: 1200px;
+-  margin: 0 auto;
+   width: 100%;
++  margin: 0;
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
++  justify-content: space-between;
+   gap: var(--space-md);
+-  padding: var(--space-md) var(--space-xl);
+-  padding-left: calc(var(--space-xl) + env(safe-area-inset-left, 0px));
+-  padding-right: calc(var(--space-xl) + env(safe-area-inset-right, 0px));
+-  justify-content: space-between;
++  padding: var(--space-sm) var(--page-gutter);
++  padding-left: calc(var(--page-gutter) + env(safe-area-inset-left, 0px));
++  padding-right: calc(var(--page-gutter) + env(safe-area-inset-right, 0px));
++}
++
++.header-flex {
++  width: 100%;
++  display: flex;
++  align-items: center;
++  gap: var(--space-md);
++  flex-wrap: wrap;
++}
++
++.header-left,
++.header-center,
++.header-right {
++  display: flex;
++  align-items: center;
++  gap: var(--space-sm);
++}
++
++.header-left {
++  flex: 0 0 auto;
++  justify-content: flex-start;
++}
++
++.header-right {
++  flex: 0 0 auto;
++  justify-content: flex-end;
++  margin-left: auto;
++}
++
++.header-center {
++  flex: 1 1 320px;
++  min-width: 0;
++  justify-content: center;
++  padding: 0 var(--space-sm);
++  overflow-x: auto;
++  white-space: nowrap;
++  scrollbar-width: thin;
++  -webkit-overflow-scrolling: touch;
++}
++
++.header-center::-webkit-scrollbar {
++  height: 4px;
++}
++
++.header-center::-webkit-scrollbar-thumb {
++  background: hsla(228, 25%, 60%, 0.4);
++  border-radius: 999px;
+ }
+ 
+ .theme-toggle {
+   display: flex;
+   align-items: center;
+   gap: var(--space-sm);
+-  margin-left: auto;
++  margin-left: 0;
+   flex-wrap: wrap;
+ }
+ 
+@@ -321,9 +365,383 @@
+ }
+ 
+ .wizard-path-nav {
+-  flex: 1;
+-  display: flex;
++  flex: 1 1 auto;
++  display: flex;
++  justify-content: center;
++}
++
++.wizard-path {
++  display: inline-flex;
++  align-items: center;
++  gap: var(--space-sm);
++  font-size: var(--font-size-xs);
++  padding: 0;
++  margin: 0;
++  list-style: none;
++  color: var(--color-muted);
++  cursor: default;
++  flex-wrap: nowrap;
++}
++
++.wizard-path__item {
++  position: relative;
++  display: inline-flex;
++  align-items: center;
++  gap: var(--space-xs);
++  padding: var(--space-2xs) var(--space-sm);
++  color: inherit;
++  font-weight: 600;
++  pointer-events: none;
++  cursor: default;
++  z-index: 1;
++}
++
++.wizard-path__item:not(:first-child)::before {
++  content: '·';
++  margin-right: var(--space-2xs);
++  color: var(--color-muted);
++}
++
++.wizard-step {
++  font-weight: 600;
++  white-space: nowrap;
++  color: var(--color-muted);
++  transition: color var(--transition-duration) var(--transition-easing), opacity var(--transition-duration) var(--transition-easing);
++}
++
++.wizard-path__item.is-active .wizard-step,
++.wizard-path__item[aria-current="step"] .wizard-step,
++.wizard-path__item.is-complete .wizard-step {
++  color: var(--color-text);
++  opacity: 1;
++}
++
++.wizard-path__item.is-future .wizard-step {
++  opacity: 0.7;
++}
++
++.wizard-path__pill {
++  margin-left: var(--space-2xs);
++}
++
++.pill {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  min-width: 3.25rem;
++  height: 1.5rem;
++  padding: 0 var(--space-xs);
++  border-radius: 999px;
++  font-weight: 600;
++  font-size: 0.75rem;
++  letter-spacing: 0.01em;
++  background: var(--color-surface-alt);
++  color: var(--color-text);
++  border: 1px solid var(--color-border);
++  line-height: 1;
++  transition: border-color var(--transition-duration) var(--transition-easing), color var(--transition-duration) var(--transition-easing), background-color var(--transition-duration) var(--transition-easing);
++}
++
++.pill.valid {
++  border-color: var(--color-primary);
++  color: var(--color-primary-dark);
++}
++
++.pill.invalid {
++  border-color: var(--color-border-strong);
++  color: var(--color-muted);
++}
++
++html[data-theme='dark'] .pill {
++  background: var(--color-surface);
++  border-color: var(--color-border);
++}
++
++html[data-theme='dark'] .pill.valid {
++  border-color: var(--color-primary);
++  color: var(--color-primary);
++}
++
++html[data-theme='dark'] .pill.invalid {
++  border-color: var(--color-border-strong);
++  color: var(--color-muted);
++}
++
++@media (prefers-color-scheme: dark) {
++  html[data-theme='auto'] {
++    --color-background: hsl(224, 40%, 8%);
++    --color-surface: hsl(226, 38%, 12%);
++    --color-surface-alt: hsl(226, 36%, 16%);
++    --color-text: hsl(220, 100%, 93%);
++    --color-muted: hsl(225, 20%, 70%);
++    --color-border: hsla(225, 30%, 35%, 1);
++    --color-border-strong: hsla(225, 40%, 45%, 1);
++    --color-focus: hsla(210, 94%, 62%, 0.6);
++    --color-primary: hsl(210, 94%, 68%);
++    --color-primary-dark: hsl(210, 94%, 54%);
++
++    --tint-1: hsl(231, 80%, 72%);
++    --tint-2: hsl(184, 60%, 58%);
++    --tint-3: hsl(272, 75%, 70%);
++    --tint-4: hsl(31, 95%, 66%);
++    --tint-5: hsl(132, 55%, 58%);
++    --tint-1-dim: hsla(231, 80%, 82%, 0.7);
++    --tint-2-dim: hsla(184, 60%, 72%, 0.7);
++    --tint-3-dim: hsla(272, 75%, 76%, 0.7);
++    --tint-4-dim: hsla(31, 95%, 74%, 0.7);
++    --tint-5-dim: hsla(132, 55%, 72%, 0.7);
++    --tint-1-wash: hsla(231, 80%, 72%, 0.18);
++    --tint-2-wash: hsla(184, 60%, 58%, 0.18);
++    --tint-3-wash: hsla(272, 75%, 70%, 0.18);
++    --tint-4-wash: hsla(31, 95%, 66%, 0.18);
++    --tint-5-wash: hsla(132, 55%, 58%, 0.18);
++
++    color-scheme: dark;
++  }
++
++  html[data-theme='auto'] .pill {
++    background: var(--color-surface);
++    border-color: var(--color-border);
++    color: var(--color-text);
++  }
++
++  html[data-theme='auto'] .pill.valid {
++    border-color: var(--color-primary);
++    color: var(--color-primary);
++  }
++
++  html[data-theme='auto'] .pill.invalid {
++    border-color: var(--color-border-strong);
++    color: var(--color-muted);
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  * {
++    animation-duration: 0.01ms !important;
++    animation-iteration-count: 1 !important;
++    transition-duration: 0.01ms !important;
++    scroll-behavior: auto !important;
++  }
++
++  .wizard-screen {
++    transition: none;
++    transform: none;
++  }
++
++  .wizard-option,
++  .wizard-button {
++    transition: none;
++  }
++}
++
++html,
++body {
++  height: 100%;
++  min-height: 100%;
++}
++
++* {
++  box-sizing: border-box;
++}
++
++body {
++  margin: 0;
++  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
++  color: var(--color-text);
++  background-color: var(--color-background);
++  font-size: clamp(0.95rem, 0.3vw + 0.9rem, 1.05rem);
++  line-height: 1.5;
++  -webkit-font-smoothing: antialiased;
++  display: flex;
++  flex-direction: column;
++}
++
++img {
++  max-width: 100%;
++  display: block;
++  pointer-events: none;
++}
++
++.sr-only {
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  padding: 0;
++  margin: -1px;
++  overflow: hidden;
++  clip: rect(0, 0, 0, 0);
++  white-space: nowrap;
++  border: 0;
++}
++
++.wizard-header {
++  background: var(--color-surface);
++  position: sticky;
++  top: 0;
++  z-index: 10;
++  min-height: var(--header-height);
++  padding-top: env(safe-area-inset-top, 0px);
++}
++
++.wizard-header__inner {
++  width: 100%;
++  margin: 0;
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  justify-content: space-between;
++  gap: var(--space-md);
++  padding: var(--space-sm) var(--page-gutter);
++  padding-left: calc(var(--page-gutter) + env(safe-area-inset-left, 0px));
++  padding-right: calc(var(--page-gutter) + env(safe-area-inset-right, 0px));
++}
++
++.header-flex {
++  width: 100%;
++  display: flex;
++  align-items: center;
++  gap: var(--space-md);
++  flex-wrap: wrap;
++}
++
++.header-left,
++.header-center,
++.header-right {
++  display: flex;
++  align-items: center;
++  gap: var(--space-sm);
++}
++
++.header-left {
++  flex: 0 0 auto;
+   justify-content: flex-start;
++}
++
++.header-right {
++  flex: 0 0 auto;
++  justify-content: flex-end;
++  margin-left: auto;
++}
++
++.header-center {
++  flex: 1 1 320px;
++  min-width: 0;
++  justify-content: center;
++  padding: 0 var(--space-sm);
++  overflow-x: auto;
++  white-space: nowrap;
++  scrollbar-width: thin;
++  -webkit-overflow-scrolling: touch;
++}
++
++.header-center::-webkit-scrollbar {
++  height: 4px;
++}
++
++.header-center::-webkit-scrollbar-thumb {
++  background: hsla(228, 25%, 60%, 0.4);
++  border-radius: 999px;
++}
++
++.theme-toggle {
++  display: flex;
++  align-items: center;
++  gap: var(--space-sm);
++  margin-left: 0;
++  flex-wrap: wrap;
++}
++
++.theme-toggle__label {
++  font-size: var(--font-size-xs);
++  font-weight: 600;
++  text-transform: uppercase;
++  letter-spacing: 0.04em;
++}
++
++.theme-toggle__options {
++  display: flex;
++  gap: var(--space-xs);
++}
++
++.theme-toggle__option {
++  position: relative;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  min-width: 44px;
++  min-height: 44px;
++  padding: 0 var(--space-sm);
++  border-radius: var(--radius-sm);
++  border: 1px solid var(--color-border);
++  background: var(--color-surface-alt);
++  color: var(--color-text);
++  font-weight: 600;
++  cursor: pointer;
++  transition: border-color var(--transition-duration) var(--transition-easing),
++    background-color var(--transition-duration) var(--transition-easing),
++    color var(--transition-duration) var(--transition-easing);
++}
++
++.theme-toggle__option input {
++  position: absolute;
++  inset: 0;
++  margin: 0;
++  opacity: 0;
++  cursor: pointer;
++}
++
++.theme-toggle__option span {
++  pointer-events: none;
++}
++
++.theme-toggle__option--active {
++  border-color: var(--color-primary);
++  background: var(--tint-1-wash);
++  color: var(--color-primary-dark);
++}
++
++.theme-toggle__option input:focus-visible + span {
++  outline: 2px solid var(--color-focus);
++  outline-offset: 4px;
++}
++
++@media (max-width: 720px) {
++  .theme-toggle {
++    order: 3;
++    width: 100%;
++    justify-content: flex-start;
++  }
++
++  .theme-toggle__options {
++    width: 100%;
++    justify-content: flex-start;
++  }
++}
++
++.brand {
++  display: flex;
++  align-items: center;
++  gap: var(--space-sm);
++  cursor: default;
++  user-select: none;
++}
++
++.brand__logo {
++  width: 40px;
++  height: 40px;
++  border-radius: 0.75rem;
++}
++
++.brand__title {
++  font-weight: 600;
++  font-size: var(--font-size-md);
++}
++
++.wizard-path-nav {
++  flex: 1 1 auto;
++  display: flex;
++  justify-content: center;
+ }
+ 
+ .wizard-path {
+@@ -341,136 +759,14 @@
+   cursor: default;
+ }
+ 
+-.wizard-path__item {
+-  --progress-tint-active: var(--color-primary);
+-  --progress-tint-dim: hsla(228, 30%, 45%, 0.72);
+-  position: relative;
+-  display: inline-flex;
+-  align-items: center;
+-  gap: var(--space-xs);
+-  padding: var(--space-2xs) var(--space-sm) var(--space-2xs) 0;
+-  color: var(--progress-tint-dim);
+-  font-weight: 600;
+-  pointer-events: none;
+-  cursor: default;
+-  z-index: 1;
+-}
+-
+-.wizard-path__item:not(:first-child)::before {
+-  content: '·';
+-  margin: 0 var(--space-2xs);
+-  color: var(--color-muted);
+-}
+-
+-.wizard-path__label {
+-  font-weight: 600;
+-  white-space: nowrap;
+-}
+-
+-.wizard-path__pill {
+-  display: none;
+-  align-items: center;
+-  justify-content: center;
+-  min-width: 44px;
+-  height: 22px;
+-  padding: 0 var(--space-xs);
+-  border-radius: 999px;
+-  font-weight: 600;
+-  font-size: 0.75rem;
+-  letter-spacing: 0.01em;
+-  background: var(--color-surface-alt);
+-  color: var(--color-text);
+-  box-shadow: inset 0 0 0 1px hsla(225, 30%, 40%, 0.35);
+-  line-height: 1;
+-}
+-
+-.wizard-path__pill--visible {
+-  display: inline-flex;
+-}
+-
+-.wizard-path__pill--valid {
+-  background: var(--tint-5-wash);
+-  box-shadow: inset 0 0 0 1px hsla(132, 55%, 30%, 0.4);
+-}
+-
+-.wizard-path__pill--invalid {
+-  background: var(--tint-4-wash);
+-  box-shadow: inset 0 0 0 1px hsla(31, 95%, 32%, 0.45);
+-}
+-
+-.wizard-path__item.is-active .wizard-path__label,
+-.wizard-path__item[aria-current="step"] .wizard-path__label {
+-  color: var(--progress-tint-active);
+-}
+-
+-.wizard-path__item.is-complete .wizard-path__label {
+-  color: var(--progress-tint-active);
+-}
+-
+-.wizard-path__item.is-future .wizard-path__label {
+-  opacity: 0.65;
+-}
+-
+-.wizard-path__item[data-step="naming"] {
+-  --progress-tint-active: var(--tint-1);
+-  --progress-tint-dim: var(--tint-1-dim);
+-}
+-
+-.wizard-path__item[data-step="permissions"] {
+-  --progress-tint-active: var(--tint-2);
+-  --progress-tint-dim: var(--tint-2-dim);
+-}
+-
+-.wizard-path__item[data-step="distribution"] {
+-  --progress-tint-active: var(--tint-3);
+-  --progress-tint-dim: var(--tint-3-dim);
+-}
+-
+-.wizard-path__item[data-step="advanced"] {
+-  --progress-tint-active: var(--tint-4);
+-  --progress-tint-dim: var(--tint-4-dim);
+-}
+-
+-.wizard-path__item[data-step="registration"] {
+-  --progress-tint-active: var(--tint-5);
+-  --progress-tint-dim: var(--tint-5-dim);
+-}
+-
+-
+-@media (prefers-color-scheme: dark) {    opacity: 0.4;
+-  }
+-
+-  .wizard-option__check {
+-    border-color: rgba(92, 193, 107, 0.45);
+-    background: rgba(92, 193, 107, 0.18);
+-    color: #89d89b;
+-  }
+-
+-  .wizard-qr__tile-label {
+-    background: rgba(231, 236, 255, 0.35);
+-    color: #11131b;
+-  }
+-
+-  .wizard-warning {
+-    background: rgba(255, 169, 77, 0.25);
+-    border-color: rgba(255, 169, 77, 0.35);
+-    color: #ffc778;
+-  }
+-
+-  .wizard-warning__badge {
+-    background: rgba(255, 169, 77, 0.5);
+-    color: #ffc778;
+-  }
+-}
+-
+ .wizard-main {
+   flex: 1;
+   width: 100%;
+   min-height: calc(100vh - var(--header-height));
+-  padding: calc(var(--space-lg)) calc(var(--space-xl));
+-  padding-bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px));
+-  padding-left: calc(var(--space-xl) + env(safe-area-inset-left, 0px));
+-  padding-right: calc(var(--space-xl) + env(safe-area-inset-right, 0px));
++  padding: clamp(var(--space-lg), 4vw, var(--space-xl)) var(--page-gutter);
++  padding-bottom: calc(clamp(var(--space-lg), 4vw, var(--space-xl)) + env(safe-area-inset-bottom, 0px));
++  padding-left: calc(var(--page-gutter) + env(safe-area-inset-left, 0px));
++  padding-right: calc(var(--page-gutter) + env(safe-area-inset-right, 0px));
+   background: var(--color-background);
+   display: flex;
+   flex-direction: column;
+@@ -480,11 +776,12 @@
+ 
+ .wizard-screen {
+   display: none;
+-  width: 100%;
++  width: min(100%, var(--content-max-width));
++  margin: 0 auto;
+   background: var(--color-surface);
+   border-radius: var(--radius-md);
+   border: 1px solid var(--color-border);
+-  padding: var(--space-xl) var(--space-xl);
++  padding: clamp(var(--space-lg), 3vw, var(--space-xl));
+   opacity: 0;
+   transform: translateY(12px);
+   transition: opacity var(--transition-duration) var(--transition-easing), transform var(--transition-duration) var(--transition-easing);
+@@ -506,7 +803,7 @@
+ .wizard-screen__inner {
+   flex: 1;
+   width: 100%;
+-  max-width: 960px;
++  max-width: var(--content-max-width);
+   margin: 0 auto;
+   display: flex;
+   flex-direction: column;
+@@ -521,8 +818,12 @@
+ }
+ 
+ .wizard-screen__title {
+-  font-size: var(--font-size-2xl);
++  font-size: clamp(1.75rem, 1.5vw + 1.4rem, 2.25rem);
+   margin: 0 0 var(--space-md);
++  text-align: center;
++  line-height: 1.2;
++  align-self: center;
++  max-width: 28ch;
+ }
+ 
+ .wizard-screen__subtitle {
+@@ -930,57 +1231,127 @@
+   font-weight: 700;
+ }
+ 
+-@media (max-width: 640px) {
++
++
++@media (max-width: 900px) {
++  .header-flex {
++    row-gap: var(--space-sm);
++  }
++
++  .header-center {
++    flex: 1 1 100%;
++  }
++}
++
++@media (max-width: 700px) {
++  .header-flex {
++    flex-direction: column;
++    align-items: stretch;
++  }
++
++  .header-left,
++  .header-right {
++    width: 100%;
++  }
++
++  .header-right {
++    justify-content: flex-end;
++    margin-left: 0;
++  }
++
++  .header-center {
++    width: 100%;
++    justify-content: flex-start;
++  }
++
++  .wizard-path {
++    gap: var(--space-xs);
++  }
++}
++
++@media (max-width: 600px) {
+   .wizard-main {
++    align-items: stretch;
++    padding: var(--space-lg) clamp(18px, 6vw, 24px);
++    padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
++  }
++
++  .wizard-screen {
++    width: 100%;
++    border-radius: var(--radius-sm);
+     padding: var(--space-lg) var(--space-md);
+-    padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+-    padding-left: calc(var(--space-md) + env(safe-area-inset-left, 0px));
+-    padding-right: calc(var(--space-md) + env(safe-area-inset-right, 0px));
+-  }
+-
++  }
++
++  .wizard-screen__inner {
++    max-width: none;
++  }
++
++  .wizard-actions {
++    gap: var(--space-sm);
++  }
++
++  .wizard-actions--sticky {
++    padding: var(--space-sm) var(--space-md);
++  }
++
++  .theme-toggle {
++    width: 100%;
++    justify-content: flex-start;
++  }
++}
++
++@media (max-width: 480px) {
+   .wizard-header__inner {
+-    justify-content: flex-start;
+-  }
+-
+-  .wizard-path-nav {
+-    width: 100%;
+-  }
+-
+-  .wizard-path {
+-    justify-content: flex-start;
+-  }
+-
+-  .wizard-actions--sticky {
+-    position: sticky;
+-    bottom: 0;
+-    left: 0;
+-    right: 0;
+-    padding: var(--space-sm) var(--space-md);
+-    background: var(--color-surface);
+-    border-top: 1px solid var(--color-border);
+-    z-index: 5;
+-  }
+-
+-}
+-
+-@media (max-width: 700px) {
+-  .wizard-header__inner {
+-    flex-direction: column;
+-    align-items: flex-start;
+-    padding: var(--space-md);
+-  }
+-
+-  .wizard-screen {
+-    padding: var(--space-lg) var(--space-md);
+-  }
+-}
+-
+-@media (max-width: 480px) {
++    padding: var(--space-sm) clamp(16px, 6vw, 20px);
++  }
++
++  .brand {
++    gap: var(--space-xs);
++  }
++
++  .brand__logo {
++    width: 32px;
++    height: 32px;
++  }
++
+   .wizard-screen {
+     padding: var(--space-md);
+   }
+ 
+   .wizard-screen__title {
+-    font-size: 1.5rem;
+-  }
+-}
++    font-size: clamp(1.5rem, 4vw + 1.05rem, 2rem);
++    max-width: none;
++  }
++
++  .wizard-actions {
++    flex-direction: column;
++    align-items: stretch;
++  }
++
++  .wizard-button {
++    width: 100%;
++  }
++
++  .theme-toggle__options {
++    width: 100%;
++    justify-content: space-between;
++  }
++
++  .theme-toggle__option {
++    flex: 1 1 auto;
++    min-width: 0;
++    text-align: center;
++  }
++}
++
++@media (max-width: 350px) {
++  .pill {
++    min-width: 2.5rem;
++    padding: 0 var(--space-2xs);
++    font-size: 0.7rem;
++  }
++
++  .brand__title {
++    font-size: clamp(0.95rem, 4vw, 1.05rem);
++  }
++}
+diff --git a/app.js b/app.js
+--- a/app.js
++++ b/app.js
+@@ -54,7 +54,7 @@
+ 
+   function createDefaultWizardState() {
+     const steps = STEP_SEQUENCE.reduce((accumulator, id) => {
+-      accumulator[id] = { id, validity: 'unknown', touched: false };
++      accumulator[id] = { id, validity: 'invalid', touched: false };
+       return accumulator;
+     }, {});
+ 
+@@ -876,7 +876,7 @@
+ 
+   function getStepStatus(stepId) {
+     const step = getStepState(stepId);
+-    return step ? step.validity : 'unknown';
++    return step ? step.validity : 'invalid';
+   }
+ 
+   function updateStepState(stepId, updates) {
+@@ -928,41 +928,28 @@
+       return;
+     }
+     const status = getStepStatus(stepId);
+-    let text = '';
+-    if (status === 'valid') {
+-      text = 'Valid';
+-    } else if (status === 'invalid') {
+-      text = 'Invalid';
+-    }
++    const normalized = status === 'valid' ? 'valid' : 'invalid';
++    const text = normalized === 'valid' ? 'Valid' : 'Invalid';
+     if (element.textContent !== text) {
+       element.textContent = text;
+     }
+-    element.dataset.status = status;
+-    element.classList.remove('wizard-path__pill--valid', 'wizard-path__pill--invalid', 'wizard-path__pill--visible');
+-    if (status === 'valid') {
+-      element.classList.add('wizard-path__pill--valid', 'wizard-path__pill--visible');
+-      element.setAttribute('aria-label', `${STEP_LABELS[stepId] || stepId} step status: Valid`);
+-      element.setAttribute('aria-hidden', 'false');
+-    } else if (status === 'invalid') {
+-      element.classList.add('wizard-path__pill--invalid', 'wizard-path__pill--visible');
+-      element.setAttribute('aria-label', `${STEP_LABELS[stepId] || stepId} step status: Invalid`);
+-      element.setAttribute('aria-hidden', 'false');
+-    } else {
+-      element.removeAttribute('aria-label');
+-      element.setAttribute('aria-hidden', 'true');
+-    }
++    if (element.dataset.status !== normalized) {
++      element.dataset.status = normalized;
++    }
++    element.classList.remove('valid', 'invalid');
++    element.classList.add(normalized);
++    element.setAttribute('aria-label', `${STEP_LABELS[stepId] || stepId} step status: ${text}`);
++    element.setAttribute('aria-hidden', 'false');
+   }
+ 
+   function updateStepStatusFromValidation(stepId, validation, touched) {
+     const step = getStepState(stepId);
+     const nextTouched = touched || (step && step.touched);
+-    let nextValidity = step ? step.validity : 'unknown';
++    let nextValidity = step ? step.validity : 'invalid';
+     if (validation.valid) {
+       nextValidity = 'valid';
+-    } else if (nextTouched) {
++    } else {
+       nextValidity = 'invalid';
+-    } else {
+-      nextValidity = 'unknown';
+     }
+     updateStepState(stepId, { validity: nextValidity, touched: nextTouched });
+   }
+@@ -1030,8 +1017,12 @@
+           const stepState = state.steps[stepId];
+ 
+           if (persisted && typeof persisted === 'object') {
+-            if (persisted.validity === 'valid' || persisted.validity === 'invalid' || persisted.validity === 'unknown') {
+-              stepState.validity = persisted.validity;
++            if (persisted.validity === 'valid') {
++              stepState.validity = 'valid';
++            } else if (persisted.validity === 'invalid') {
++              stepState.validity = 'invalid';
++            } else if (persisted.validity === 'unknown') {
++              stepState.validity = 'invalid';
+             }
+             if (typeof persisted.touched === 'boolean') {
+               stepState.touched = persisted.touched;

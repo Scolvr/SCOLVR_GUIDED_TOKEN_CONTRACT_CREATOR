@@ -1,0 +1,8 @@
+*** Begin Patch
+*** Update File: app.js
+@@
+-  const validationTimers = {};
+-  const validationFingerprints = {};
+-
+   function scheduleServerValidation(stepId, payloadFactory) {
+*** End Patch
