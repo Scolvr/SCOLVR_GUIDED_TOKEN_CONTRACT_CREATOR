@@ -429,14 +429,19 @@ img {
   padding: var(--space-2xs) var(--space-sm);
   color: inherit;
   font-weight: 600;
-  pointer-events: none;
-  cursor: default;
+  pointer-events: auto;
+  cursor: pointer;
   z-index: 1;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   transition: background-color var(--transition-duration) var(--transition-easing),
     border-color var(--transition-duration) var(--transition-easing),
     color var(--transition-duration) var(--transition-easing);
+}
+
+.wizard-path__item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .wizard-path__item:not(:first-child)::before {
@@ -1320,6 +1325,11 @@ textarea.wizard-field__input {
   background-color: rgba(27, 94, 32, 0.08);
 }
 
+.wizard-status-banner[data-status='info'] {
+  color: var(--color-primary);
+  background-color: hsla(210, 94%, 92%, 0.4);
+}
+
 .wizard-actions {
   display: flex;
   gap: var(--space-sm);
@@ -1366,12 +1376,6 @@ textarea.wizard-field__input {
     background-color var(--transition-duration) var(--transition-easing),
     border-color var(--transition-duration) var(--transition-easing);
   box-shadow: none;
-}
-
-.wizard-button.is-loading {
-  cursor: progress;
-  pointer-events: none;
-  opacity: 0.92;
 }
 
 .wizard-button:focus-visible {

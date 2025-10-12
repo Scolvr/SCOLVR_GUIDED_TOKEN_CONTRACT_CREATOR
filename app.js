@@ -276,6 +276,36 @@
   const wizardElement = document.getElementById('wizard');
   const globalLiveRegion = document.getElementById('global-live-region');
   const progressItems = Array.from(document.querySelectorAll('.wizard-path__item'));
+  let manualNavigationActive = false;
+
+  progressItems.forEach((item) => {
+    item.setAttribute('role', 'button');
+    if (!item.hasAttribute('tabindex')) {
+      item.setAttribute('tabindex', '0');
+    }
+
+    const stepId = item.getAttribute('data-step') || '';
+    item.setAttribute('aria-disabled', stepId ? 'false' : 'true');
+
+    item.addEventListener('click', (event) => {
+      event.preventDefault();
+      activateWizardStepFromPath(item.getAttribute('data-step'));
+    });
+    item.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+        event.preventDefault();
+        activateWizardStepFromPath(item.getAttribute('data-step'));
+      }
+    });
+  });
+
+  function activateWizardStepFromPath(stepId) {
+    if (!stepId || !STEP_SEQUENCE.includes(stepId)) {
+      return;
+    }
+    manualNavigationActive = true;
+    showScreen(stepId, { force: true });
+  }
 
   const namingForm = document.getElementById('naming-form');
   const permissionsForm = document.getElementById('permissions-form');
@@ -325,9 +355,23 @@
   const validationTimers = {};
   const validationFingerprints = {};
 
-  let createTokenButtonEnabled = false;
-  let isCreatingToken = false;
+  /** @type {{ hasQr: boolean; hasJson: boolean; hasIdentity: boolean; hasPrivateKey: boolean }} */
+  const wizardReadiness = {
+    hasQr: false,
+    hasJson: false,
+    hasIdentity: false,
+    hasPrivateKey: false
+  };
   let chunkRecoveryScheduled = false;
+
+  const readinessReminderMessage = 'Please finish QR, JSON, Identity & Private Key before continuing.';
+
+  /**
+   * @param {{ hasQr: boolean; hasJson: boolean; hasIdentity: boolean; hasPrivateKey: boolean }} state
+   */
+  function isReadyToCreateNew(state) {
+    return Boolean(state.hasQr && state.hasJson && state.hasIdentity && state.hasPrivateKey);
+  }
 
   let localizationRows = [];
   let localizationRowIdCounter = 0;
@@ -341,7 +385,6 @@
     : [];
   const registrationMessage = document.getElementById('registration-message');
   const createTokenButton = document.getElementById('create-new-token');
-  const createTokenButtonLabel = createTokenButton ? createTokenButton.textContent.trim() : '';
   const registrationPanelMobile = document.getElementById('registration-panel-mobile');
   const registrationPanelDet = document.getElementById('registration-panel-det');
   const registrationPanelSelf = document.getElementById('registration-panel-self');
@@ -383,6 +426,7 @@
   });
 
   syncRegistrationPreflightUI();
+  syncWizardReadiness({ refreshStatus: true });
 
   const namingScreen = document.getElementById('screen-naming');
   const permissionsScreen = document.getElementById('screen-permissions');
@@ -510,8 +554,64 @@
   }
   if (createTokenButton) {
     createTokenButton.addEventListener('click', () => handleStepAdvance('registration'));
-    syncCreateTokenButtonState();
   }
+
+  const readinessEvents = [
+    [
+      'qr:generated',
+      (ready) => {
+        wizardState.form.registration.preflight.mobile.qrGenerated = ready;
+        updateRegistrationPreviewVisibility();
+      }
+    ],
+    [
+      'json:ready',
+      (ready) => {
+        wizardState.form.registration.preflight.det.jsonDisplayed = ready;
+        if (jsonPreview) {
+          jsonPreview.hidden = !ready;
+        }
+      }
+    ],
+    [
+      'identity:ready',
+      (ready, detail) => {
+        const identityId = ready && detail && detail.id ? String(detail.id) : '';
+        wizardState.form.registration.identity.id = ready ? identityId || wizardState.form.registration.identity.id : '';
+        syncIdentityUI();
+      }
+    ],
+    [
+      'privateKey:ready',
+      (ready, detail) => {
+        const wallet = wizardState.form.registration.wallet;
+        wallet.privateKey = ready
+          ? (detail && detail.privateKey ? String(detail.privateKey).trim() : wallet.privateKey)
+          : '';
+        if (ready) {
+          wallet.mnemonic = '';
+        }
+        syncWalletInsights();
+      }
+    ]
+  ];
+
+  readinessEvents.forEach(([eventName, apply]) => {
+    window.addEventListener(eventName, (event) => {
+      const detail = event && typeof event === 'object' ? event.detail : undefined;
+      const ready =
+        detail && typeof detail.ready === 'boolean'
+          ? Boolean(detail.ready)
+          : true;
+      apply(ready, detail || {});
+      syncWizardReadiness({ refreshStatus: true });
+      persistState();
+      if (wizardState.steps.registration.touched) {
+        evaluateRegistration({ touched: true, silent: false });
+      }
+    });
+  });
+
   if (selfWarningCheckbox) {
     selfWarningCheckbox.addEventListener('change', () => {
       if (wizardState.form.registration.preflight.self.warningAcknowledged) {
@@ -697,6 +797,7 @@
         walletBalanceNote.textContent = 'Wallet ready. Identity registration requires a small spendable balance.';
       }
     }
+    syncWizardReadiness();
   }
 
   function syncIdentityUI() {
@@ -731,6 +832,7 @@
           : 'Identities enable interactions on Dash Platform. Registration spends a small portion of wallet balance.';
       }
     }
+    syncWizardReadiness();
   }
 
   function handleWalletMnemonicInput() {
@@ -1256,67 +1358,43 @@
   }
 
   function evaluateRegistration({ touched = false, silent = false } = {}) {
-    const method = wizardState.form.registration.method;
+    const refreshStatus =
+      !silent &&
+      touched &&
+      registrationMessage &&
+      (!registrationMessage.dataset.status || registrationMessage.dataset.status === 'info');
+
+    const ready = syncWizardReadiness({
+      refreshStatus: Boolean(refreshStatus)
+    });
+
     let message = '';
-    let valid = false;
-
-    if (!method) {
-      message = 'Select a registration method.';
-    } else if (method === 'mobile') {
-      const qrGenerated = Boolean(wizardState.form.registration.preflight.mobile.qrGenerated);
-      if (!qrGenerated) {
-        message = 'Generate the QR codes before continuing.';
-      } else {
-        valid = true;
+    if (!ready) {
+      const missing = [];
+      if (!wizardReadiness.hasQr) {
+        missing.push('Generate the QR codes.');
       }
-    } else if (method === 'det') {
-      const jsonDisplayed = Boolean(wizardState.form.registration.preflight.det.jsonDisplayed);
-      if (!jsonDisplayed) {
-        message = 'Show the JSON payload before continuing.';
-      } else {
-        valid = true;
+      if (!wizardReadiness.hasJson) {
+        missing.push('Prepare the JSON payload.');
       }
-    } else if (method === 'self') {
-      const wallet = wizardState.form.registration.wallet;
-      const identity = wizardState.form.registration.identity;
-      const hasWallet = Boolean((wallet.mnemonic || '').trim() || (wallet.privateKey || '').trim());
-      const identityId = (identity.id || '').trim();
-      const warningAcknowledged = Boolean(wizardState.form.registration.preflight.self.warningAcknowledged);
-
-      if (!hasWallet) {
-        message = 'Import a wallet before continuing.';
-      } else if (!identityId) {
-        message = 'Register an identity before continuing.';
-      } else if (!warningAcknowledged) {
-        message = 'Acknowledge the risks before continuing.';
-      } else {
-        valid = true;
+      if (!wizardReadiness.hasIdentity) {
+        missing.push('Register an identity.');
       }
-    } else {
-      message = 'Select a valid registration method.';
+      if (!wizardReadiness.hasPrivateKey) {
+        missing.push('Import a private key.');
+      }
+      message = missing.join(' ') || readinessReminderMessage;
     }
 
-    if (valid) {
-      message = '';
+    const result = ready ? { valid: true, message: '' } : { valid: false, message };
+    const shouldShowMessage = !ready && (touched || !silent);
+    if (shouldShowMessage) {
+      setRegistrationStatus('info', readinessReminderMessage);
+    } else if (ready && registrationMessage && registrationMessage.dataset.status !== 'success') {
+      setRegistrationStatus('', '');
     }
 
-    const result = valid ? { valid: true, message: '' } : { valid: false, message };
-    const shouldShowMessage = !result.valid && (touched || !silent);
-    const stickyStatus = registrationMessage ? registrationMessage.dataset.status : '';
-    const preserveMessage = result.valid && (stickyStatus === 'success' || stickyStatus === 'loading');
-    if (!preserveMessage) {
-      const nextMessage = result.valid ? '' : shouldShowMessage ? result.message : '';
-      if (nextMessage) {
-        setRegistrationStatus('error', nextMessage);
-      } else if (!result.valid && result.message) {
-        setRegistrationStatus('error', result.message);
-      } else if (!stickyStatus || stickyStatus === 'error') {
-        setRegistrationStatus('', '');
-      }
-    }
-    updateCreateTokenButtonAvailability(result.valid);
     updateStepStatusFromValidation('registration', result, touched);
-    syncRegistrationPreflightUI();
     persistState();
     if (!silent || touched) {
       scheduleRegistrationValidation();
@@ -1324,7 +1402,8 @@
     return result;
   }
 
-  function restartWizard() {
+  function resetWizard() {
+    manualNavigationActive = false;
     Object.keys(validationTimers).forEach((stepId) => {
       cancelPendingValidation(stepId);
     });
@@ -1333,6 +1412,65 @@
     });
 
     resetWalletRuntime();
+
+    document.querySelectorAll('form').forEach((form) => {
+      try {
+        form.reset();
+      } catch (error) {
+        console.debug('Unable to reset form', error);
+      }
+    });
+
+    const storagePrefixes = ['wizard:', 'token:', 'qr:'];
+    const shouldClearStorageKey = (key) =>
+      key === STATE_STORAGE_KEY || storagePrefixes.some((prefix) => key.startsWith(prefix));
+
+    try {
+      for (let index = localStorage.length - 1; index >= 0; index -= 1) {
+        const key = localStorage.key(index);
+        if (key && shouldClearStorageKey(key)) {
+          localStorage.removeItem(key);
+        }
+      }
+    } catch (error) {
+      console.debug('Unable to clear localStorage keys', error);
+    }
+
+    try {
+      for (let index = sessionStorage.length - 1; index >= 0; index -= 1) {
+        const key = sessionStorage.key(index);
+        if (key && shouldClearStorageKey(key)) {
+          sessionStorage.removeItem(key);
+        }
+      }
+    } catch (error) {
+      console.debug('Unable to clear sessionStorage keys', error);
+    }
+
+    document.querySelectorAll('[data-blob-url]').forEach((element) => {
+      const blobUrl = element.getAttribute('data-blob-url');
+      if (blobUrl && blobUrl.startsWith('blob:')) {
+        try {
+          URL.revokeObjectURL(blobUrl);
+        } catch (error) {
+          console.debug('Unable to revoke blob URL', error);
+        }
+      }
+      element.removeAttribute('data-blob-url');
+    });
+
+    if (qrPreviewContent) {
+      qrPreviewContent.innerHTML = '';
+    }
+    if (qrPreview) {
+      qrPreview.hidden = true;
+    }
+    if (jsonPreviewContent) {
+      jsonPreviewContent.textContent = '';
+    }
+    if (jsonPreview) {
+      jsonPreview.hidden = true;
+    }
 
     if (walletFileInput) {
       walletFileInput.value = '';
@@ -1386,19 +1524,39 @@
 
     initialiseUI();
 
-    setRegistrationStatus('', '');
-    updateCreateTokenButtonAvailability(false);
-    setCreateTokenBusy(false);
-
     persistState();
+    wizardReadiness.hasQr = false;
+    wizardReadiness.hasJson = false;
+    wizardReadiness.hasIdentity = false;
+    wizardReadiness.hasPrivateKey = false;
+    syncWizardReadiness({ refreshStatus: false });
+  }
 
-    showScreen('naming', { suppressFocus: true });
-
-    if (tokenNameInput) {
-      tokenNameInput.focus();
+  function navigateToFirstStep() {
+    if (typeof window.goToStep === 'function') {
+      window.goToStep(1);
+    } else if (window.router && typeof window.router.push === 'function') {
+      window.router.push('/wizard/step-1');
+    } else if (typeof showScreen === 'function') {
+      showScreen(STEP_SEQUENCE[0], { suppressFocus: false });
+    } else {
+      window.location.assign('/wizard/step-1');
+      return;
     }
 
-    announce('Wizard reset. You can create another token.');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    requestAnimationFrame(() => {
+      if (tokenNameInput && typeof tokenNameInput.focus === 'function') {
+        tokenNameInput.focus();
+        return;
+      }
+      const firstInteractive = document.querySelector(
+        '#screen-naming input, #screen-naming button, #screen-naming select, #screen-naming textarea'
+      );
+      if (firstInteractive && typeof firstInteractive.focus === 'function') {
+        firstInteractive.focus();
+      }
+    });
   }
 
   function evaluateStep(stepId, options = {}) {
@@ -1551,33 +1709,49 @@
 
     updateRegistrationPreviewVisibility();
     syncIdentityUI();
+    syncWizardReadiness();
   }
 
-  function updateCreateTokenButtonAvailability(isEnabled) {
-    createTokenButtonEnabled = Boolean(isEnabled);
-    syncCreateTokenButtonState();
+  function syncWizardReadiness({ refreshStatus = false } = {}) {
+    wizardReadiness.hasQr = Boolean(wizardState.form.registration.preflight.mobile.qrGenerated);
+    wizardReadiness.hasJson = Boolean(wizardState.form.registration.preflight.det.jsonDisplayed);
+    wizardReadiness.hasIdentity = Boolean((wizardState.form.registration.identity.id || '').trim());
+    wizardReadiness.hasPrivateKey = Boolean((wizardState.form.registration.wallet.privateKey || '').trim());
+
+    const ready = isReadyToCreateNew(wizardReadiness);
+    applyCreateTokenButtonState(ready);
+
+    if (!registrationMessage) {
+      return ready;
+    }
+
+    const currentStatus = registrationMessage.dataset.status || '';
+    if (!ready) {
+      const allowUpdate = refreshStatus || !currentStatus || currentStatus === 'info';
+      if (allowUpdate) {
+        setRegistrationStatus('info', readinessReminderMessage);
+      }
+    } else if (currentStatus && currentStatus !== 'success') {
+      setRegistrationStatus('', '');
+    }
+
+    return ready;
   }
 
-  function setCreateTokenBusy(busy) {
-    isCreatingToken = Boolean(busy);
-    syncCreateTokenButtonState();
-  }
-
-  function syncCreateTokenButtonState() {
+  function applyCreateTokenButtonState(isReady) {
     if (!createTokenButton) {
       return;
     }
-    const shouldEnable = createTokenButtonEnabled && !isCreatingToken;
-    createTokenButton.disabled = !shouldEnable;
-    createTokenButton.setAttribute('aria-disabled', shouldEnable ? 'false' : 'true');
-    if (createTokenButtonLabel) {
-      createTokenButton.textContent = isCreatingToken ? 'Creating...' : createTokenButtonLabel;
-    }
-    createTokenButton.classList.toggle('is-loading', isCreatingToken);
+    createTokenButton.disabled = !isReady;
+    createTokenButton.setAttribute('aria-disabled', isReady ? 'false' : 'true');
   }
 
   function setRegistrationStatus(status, message) {
     if (!registrationMessage) {
+      return;
+    }
+    const nextMessage = message || '';
+    if ((registrationMessage.dataset.status || '') === (status || '') && registrationMessage.textContent === nextMessage) {
       return;
     }
     if (status) {
@@ -1585,75 +1759,23 @@
     } else {
       delete registrationMessage.dataset.status;
     }
-    registrationMessage.textContent = message || '';
+    registrationMessage.textContent = nextMessage;
   }
 
-  async function handleRegistrationNext() {
-    if (isCreatingToken) {
+  function handleRegistrationNext() {
+    const ready = syncWizardReadiness({ refreshStatus: false });
+    if (!ready) {
+      setRegistrationStatus('info', readinessReminderMessage);
+      announce(readinessReminderMessage);
       return;
     }
 
-    const nameValidation = validateTokenName(wizardState.form.tokenName || '');
-    if (!nameValidation.valid) {
-      updateStepState('naming', { validity: 'invalid', touched: true });
-      setRegistrationStatus('error', nameValidation.message || 'Enter a valid token name.');
-      announce(nameValidation.message || 'Enter a valid token name.');
-      syncCreateTokenButtonState();
-      return;
-    }
-
-    const method = wizardState.form.registration.method;
-    if (!method) {
-      setRegistrationStatus('error', 'Select a registration method before creating the token.');
-      announce('Select a registration method before creating the token.');
-      return;
-    }
-
-    const configuration = buildAdvancedConfiguration();
-    if (!configuration) {
-      setRegistrationStatus('error', 'Complete the earlier steps before creating the token.');
-      announce('Complete the earlier steps before creating the token.');
-      return;
-    }
-
-    const requestPayload = {
-      tokenName: nameValidation.normalized,
-      method,
-      config: configuration
-    };
-
-    setCreateTokenBusy(true);
-    setRegistrationStatus('loading', 'Creating token...');
-    announce('Creating token...');
-
-    try {
-      const result = await invokeTokenCreation(requestPayload);
-      const registrationDetails = getRegistrationPayload();
-      console.info('[Dash Token Wizard] Token creation payload', requestPayload);
-      if (result) {
-        console.info('[Dash Token Wizard] Token creation result', result);
-      }
-      updateStepState('registration', { validity: 'valid', touched: true });
-      updateFurthestValidIndex();
-      const successMessage =
-        result && typeof result === 'object' && result !== null && typeof result.id === 'string'
-          ? `Token created successfully. Payload id: ${result.id}.`
-          : 'Token created successfully.';
-      setRegistrationStatus('success', successMessage);
-      announce(successMessage);
-      if (registrationDetails && registrationDetails.registration) {
-        console.info('[Dash Token Wizard] Registration details', registrationDetails.registration);
-      }
-    } catch (error) {
-      const message = deriveCreationErrorMessage(error);
-      setRegistrationStatus('error', message);
-      announce(`Token creation failed. ${message}`);
-      console.error('Token creation failed', error);
-    } finally {
-      setCreateTokenBusy(false);
-      syncRegistrationPreflightUI();
-      persistState();
-    }
+    resetWizard();
+    navigateToFirstStep();
+    setRegistrationStatus('success', 'Started a new token.');
+    announce('Started a new token.');
+    updateFurthestValidIndex();
+    persistState();
   }
 
   function handleChunkLoadRejection(event) {
@@ -1740,211 +1862,6 @@
     })();
   }
 
-  async function invokeTokenCreation(requestPayload) {
-    const root = typeof window !== 'undefined' ? window : globalThis;
-    const handler =
-      root && typeof root.onCreateToken === 'function'
-        ? root.onCreateToken
-        : root && typeof root.createToken === 'function'
-          ? root.createToken
-          : null;
-    if (handler) {
-      const result = handler(requestPayload);
-      return result && typeof result.then === 'function' ? await result : result;
-    }
-    return defaultCreateTokenRequest(requestPayload);
-  }
-
-  async function defaultCreateTokenRequest(requestPayload) {
-    if (typeof fetch !== 'function') {
-      throw new Error('Token creation is unavailable in this environment.');
-    }
-
-    const payload = typeof requestPayload === 'object' && requestPayload !== null ? requestPayload : {};
-    const endpoints = ['/api/tokens', '/api/payload'];
-    let lastError = null;
-
-    for (let index = 0; index < endpoints.length; index += 1) {
-      const url = endpoints[index];
-      try {
-        // eslint-disable-next-line no-await-in-loop
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
-        });
-
-        const responseClone = response.clone();
-        // eslint-disable-next-line no-await-in-loop
-        const parseResult = await parseResponsePayload(responseClone);
-        if (!response.ok) {
-          const messageFromPayload = parseResult ? extractFirstErrorMessage(parseResult) : '';
-          // eslint-disable-next-line no-await-in-loop
-          const bodyText = await safeReadBodyText(parseResult, response);
-          const errorMessage =
-            messageFromPayload ||
-            `HTTP ${response.status} ${response.statusText}${bodyText ? ` — ${bodyText}` : ''}`;
-          const error = new Error(errorMessage);
-          error.status = response.status;
-          error.response = parseResult;
-          if (response.status === 404 && index < endpoints.length - 1) {
-            lastError = error;
-            continue;
-          }
-          throw error;
-        }
-        return parseResult;
-      } catch (error) {
-        if (error && error.status === 404 && index < endpoints.length - 1) {
-          lastError = error;
-          continue;
-        }
-        throw error;
-      }
-    }
-
-    if (lastError) {
-      throw lastError;
-    }
-    throw new Error('Unable to create the token due to an unknown error.');
-  }
-
-  function extractFirstErrorMessage(payload) {
-    if (!payload || typeof payload !== 'object') {
-      return '';
-    }
-
-    if (typeof payload.error === 'string' && payload.error.trim()) {
-      return payload.error.trim();
-    }
-
-    if (typeof payload.message === 'string' && payload.message.trim()) {
-      return payload.message.trim();
-    }
-
-    if (Array.isArray(payload.errors)) {
-      const firstString = payload.errors.find((entry) => typeof entry === 'string' && entry.trim());
-      if (firstString) {
-        return firstString.trim();
-      }
-      const nested = payload.errors
-        .map((entry) => extractFirstErrorMessage(entry))
-        .find((value) => value);
-      if (nested) {
-        return nested;
-      }
-    }
-
-    if (payload.errors && typeof payload.errors === 'object') {
-      const flattened = flattenErrorObject(payload.errors);
-      if (flattened.length > 0) {
-        return flattened[0];
-      }
-    }
-
-    if (Array.isArray(payload._errors) && payload._errors.length > 0) {
-      const first = payload._errors.find((entry) => typeof entry === 'string' && entry.trim());
-      if (first) {
-        return first.trim();
-      }
-    }
-
-    return '';
-  }
-
-  async function parseResponsePayload(response) {
-    if (!response || typeof response.text !== 'function') {
-      return null;
-    }
-    const contentType = response.headers ? response.headers.get('Content-Type') || '' : '';
-    if (contentType.includes('application/json')) {
-      try {
-        return await response.json();
-      } catch (error) {
-        console.debug('Failed to parse JSON response', error);
-      }
-    }
-    try {
-      const text = await response.text();
-      if (!text) {
-        return null;
-      }
-      try {
-        return JSON.parse(text);
-      } catch {
-        return { message: text };
-      }
-    } catch (error) {
-      console.debug('Failed to read response text', error);
-      return null;
-    }
-  }
-
-  async function safeReadBodyText(parsedBody, response) {
-    if (parsedBody && typeof parsedBody === 'object') {
-      const directMessage = extractFirstErrorMessage(parsedBody);
-      if (directMessage) {
-        return directMessage.slice(0, 200);
-      }
-    }
-    try {
-      if (!response || typeof response.text !== 'function' || response.bodyUsed) {
-        return '';
-      }
-      const text = await response.text();
-      return text ? text.slice(0, 200) : '';
-    } catch (error) {
-      console.debug('Unable to read response body for diagnostics', error);
-      return '';
-    }
-  }
-
-  function flattenErrorObject(source) {
-    if (!source || typeof source !== 'object') {
-      return [];
-    }
-    const collected = [];
-    Object.values(source).forEach((value) => {
-      if (typeof value === 'string' && value.trim()) {
-        collected.push(value.trim());
-      } else if (Array.isArray(value)) {
-        value.forEach((entry) => {
-          if (typeof entry === 'string' && entry.trim()) {
-            collected.push(entry.trim());
-          } else if (entry && typeof entry === 'object') {
-            collected.push(...flattenErrorObject(entry));
-          }
-        });
-      } else if (value && typeof value === 'object') {
-        collected.push(...flattenErrorObject(value));
-      }
-    });
-    return collected;
-  }
-
-  function deriveCreationErrorMessage(error) {
-    if (!error) {
-      return 'Unable to create the token.';
-    }
-    if (typeof error === 'string' && error.trim()) {
-      return error.trim();
-    }
-    if (error instanceof Error) {
-      return error.message || 'Unable to create the token.';
-    }
-    if (typeof error.message === 'string' && error.message.trim()) {
-      return error.message.trim();
-    }
-    if (typeof error.response === 'object') {
-      const message = extractFirstErrorMessage(error.response);
-      if (message) {
-        return message;
-      }
-    }
-    return 'Unable to create the token.';
-  }
 
   function handleEscapeShortcut(event) {
     if (event.key !== 'Escape') {
@@ -2450,14 +2367,22 @@
   }
 
 
-  function showScreen(screenId, { suppressFocus = false } = {}) {
-    screenId = resolveStepTargetId(screenId);
+  function showScreen(screenId, { suppressFocus = false, force = false } = {}) {
+    const requestedScreenId = screenId;
+    if (!force) {
+      screenId = resolveStepTargetId(screenId);
+    } else if (!STEP_SEQUENCE.includes(screenId)) {
+      screenId = resolveStepTargetId(screenId);
+    }
 
     if (!activeScreens.some((definition) => definition.id === screenId)) {
       if (activeScreens.length === 0) {
         return;
       }
       screenId = activeScreens[0].id;
+      if (force && screenId !== requestedScreenId) {
+        manualNavigationActive = false;
+      }
       screenId = resolveStepTargetId(screenId);
     }
 
@@ -2503,6 +2428,7 @@
       const step = item.getAttribute('data-step');
       const status = getStepStatus(step);
       item.removeAttribute('aria-current');
+      item.setAttribute('aria-disabled', 'false');
       item.classList.remove('is-active', 'is-complete', 'is-future');
 
       if (step === activeStepId) {
@@ -3245,11 +3171,13 @@
         break;
       case 'registration':
         if (validity === 'valid') {
-          registrationMessage.textContent = '';
+          if (registrationMessage && registrationMessage.dataset.status !== 'success') {
+            setRegistrationStatus('', '');
+          }
         } else {
-          registrationMessage.textContent = reason || 'Complete the registration prerequisites.';
+          const message = reason || readinessReminderMessage;
+          setRegistrationStatus('info', message);
         }
-        updateCreateTokenButtonAvailability(validity === 'valid');
         syncRegistrationPreflightUI();
         break;
       default:
@@ -4372,6 +4300,7 @@
   }
 
   function goToNextScreen(fromId) {
+    manualNavigationActive = false;
     const step = wizardState.steps[fromId];
     if (!step || step.validity !== 'valid') {
       return;
@@ -4385,6 +4314,7 @@
   }
 
   function goToPreviousScreen(fromId) {
+    manualNavigationActive = false;
     const currentIndex = getStepIndex(fromId);
     if (currentIndex <= 0) {
       return;
@@ -4396,6 +4326,10 @@
   function resolveStepTargetId(desiredStepId) {
     const defaultStep = STEP_SEQUENCE[0];
     let stepId = STEP_SEQUENCE.includes(desiredStepId) ? desiredStepId : defaultStep;
+
+    if (manualNavigationActive) {
+      return stepId;
+    }
 
     const firstInvalid = getFirstInvalidStepId();
     const desiredIndex = getStepIndex(stepId);
